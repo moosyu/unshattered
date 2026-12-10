@@ -1,8 +1,13 @@
 package io.github.moosyu.abilities;
 
-import io.github.moosyu.damage.DamageUtils;
+import io.github.moosyu.player.handlers.BlockBreakHandler;
+import io.github.moosyu.player.handlers.ClientInputUpdateHandler;
+import io.github.moosyu.player.damage.DamageUtils;
+import io.github.moosyu.player.fishing.handlers.ItemFishedHandler;
+import io.github.moosyu.player.foraging.handlers.TreeSweepHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,7 +28,7 @@ public enum AbilityTriggerType {
      */
     TICKED,
     /**
-     * checked in {@link io.github.moosyu.events.LivingIncomingDamageHandler} if the one being damaged in a player, both onAbilityTriggered and onAbilityFinished go off one after another
+     * checked in {@link io.github.moosyu.entities.handlers.EntityDeathHandler} if the one being damaged in a player, both onAbilityTriggered and onAbilityFinished go off one after another
      */
     ENTITY_DEATH,
     /**
@@ -43,7 +48,7 @@ public enum AbilityTriggerType {
      */
     PLAYER_INCOMING_DAMAGE,
     /**
-     * runs in {@link io.github.moosyu.events.ClientInputUpdateHandler#onInputUpdate(MovementInputUpdateEvent)}. cannot be used to cancel sneaking. onAbilityTriggered and onAbilityFinished fire at the same time.
+     * runs in {@link ClientInputUpdateHandler#onInputUpdate(MovementInputUpdateEvent)}. cannot be used to cancel sneaking. onAbilityTriggered and onAbilityFinished fire at the same time.
      */
     PLAYER_STARTED_SNEAKING,
     /**
@@ -51,15 +56,15 @@ public enum AbilityTriggerType {
      */
     PLAYER_USE_PROJECTILE_WEAPON_AMMO,
     /**
-     * runs in {@link io.github.moosyu.events.BlockBreakHandler} inside the mining branch, cannot be used to cancel.
+     * runs in {@link BlockBreakHandler} inside the mining branch, cannot be used to cancel.
      */
     PLAYER_BREAK_MINING_BLOCK,
     /**
-     * runs in {@link io.github.moosyu.events.TreeSweepHandler#trySweep(Level, BlockPos, Player)}, added specifically for incremental items
+     * runs in {@link TreeSweepHandler#trySweep(Level, BlockPos, Player)}, added specifically for incremental items
      */
     PLAYER_BREAK_SWEEP_BLOCK,
     /**
-     * runs in {@link io.github.moosyu.events.BlockBreakHandler} inside the mining branch, only for a trigger result to modify the powder
+     * runs in {@link BlockBreakHandler} inside the mining branch, only for a trigger result to modify the powder
      */
     PLAYER_MODIFY_POWDER,
     /**
@@ -71,15 +76,19 @@ public enum AbilityTriggerType {
      */
     PLAYER_INCOMING_KNOCKBACK,
     /**
-     * runs in {@link io.github.moosyu.events.BlockBreakHandler#onBlockBreak(BreakBlockEvent)}, only to cancel fuel use
+     * runs in {@link BlockBreakHandler#onBlockBreak(BreakBlockEvent)}, only to cancel fuel use
      */
     PLAYER_ATTEMPT_CONSUME_FUEL,
     /**
-     * runs in {@link io.github.moosyu.events.ItemFishedHandler}, start and finish hooks exist and can cancel
+     * runs in {@link ItemFishedHandler}, start and finish hooks exist and can cancel
      */
     PLAYER_FISH,
     /**
      * run in {@link io.github.moosyu.entities.decoration.present.Present}, can be used to cancel rewards
      */
-    PLAYER_FINISH_OPENING_PRESENT
+    PLAYER_FINISH_OPENING_PRESENT,
+    /**
+     * run in {@link io.github.moosyu.util.UnshatteredUtils#updateTemperature(ServerPlayer, float)}, can be used to cancel the update
+     */
+    PLAYER_CHANGE_TEMPERATURE
 }

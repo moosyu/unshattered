@@ -1,6 +1,6 @@
 package io.github.moosyu.entities.npc;
 
-import io.github.moosyu.data.dialogue.DialogueInteractable;
+import io.github.moosyu.dialogue.data.DialogueInteractable;
 import io.github.moosyu.util.UnshatteredUtils;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;

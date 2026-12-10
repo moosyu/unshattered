@@ -12,7 +12,7 @@ public class Blazeborn extends Ability {
     }
 
     @Override
-    public boolean conditionsMet(AbilityContext context) {
-        return context.get(AbilityContextKey.DAMAGE_SOURCE).map(source -> source.is(DamageTypeTags.IS_FIRE)).orElse(false);
+    public boolean conditionsMet(AbilityCall call) {
+        return call.event() instanceof AbilityEvent.TakeDamage event && event.source().is(DamageTypeTags.IS_FIRE);
     }
 }

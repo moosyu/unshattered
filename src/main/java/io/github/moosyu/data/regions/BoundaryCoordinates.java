@@ -13,7 +13,7 @@ import org.joml.Vector2i;
 import javax.annotation.Nullable;
 
 import static io.github.moosyu.Unshattered.MODID;
-import static io.github.moosyu.events.DataPackRegistryHandler.REGION_BOUNDARY_REGISTRY_KEY;
+import static io.github.moosyu.data.handlers.DataPackRegistryHandler.REGION_BOUNDARY_REGISTRY_KEY;
 
 /**
  * coordinates to create a rectangle. z axis isn't tracked as it'd be pointless (i'll probably be instancing underground areas, but we'll see)

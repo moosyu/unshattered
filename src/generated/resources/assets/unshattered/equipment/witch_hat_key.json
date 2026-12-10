@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "unshattered:witch_hat"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "unshattered:witch_hat"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "unshattered:witch_hat"
+      }
+    ]
+  }
+}

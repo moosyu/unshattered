@@ -18,8 +18,8 @@ public class LivingKnockBackHandler {
         if (event.getEntity() instanceof ServerPlayer player && !player.level().isClientSide()) {
             PlayerStateAttachment state = player.getData(UnshatteredAttachments.PLAYER_STATE.get());
 
-            AbilityContext context = new AbilityContext().add(AbilityContextKey.PLAYER, player);
-            try (AbilityScope scope = AbilityScope.open(player, AbilityTriggerType.PLAYER_INCOMING_KNOCKBACK, context)) {
+            AbilityEvent abilityEvent = new AbilityEvent.TakeKnockback(player);
+            try (AbilityScope scope = AbilityScope.open(player, AbilityTriggerType.PLAYER_INCOMING_KNOCKBACK, abilityEvent)) {
                 if (scope.results.get(AbilityResult.CANCEL_EVENT)) {
                     event.setCanceled(true);
                     scope.close();

@@ -1,14 +1,12 @@
 package io.github.moosyu.gui.menus;
 
-import io.github.moosyu.abilities.AbilityContext;
-import io.github.moosyu.abilities.AbilityContextKey;
-import io.github.moosyu.abilities.AbilityItem;
 import io.github.moosyu.data.UnshatteredDataMaps;
 import io.github.moosyu.data.attachments.UnshatteredAttachments;
 import io.github.moosyu.items.ItemType;
 import io.github.moosyu.gui.menus.containers.TalismanContainer;
 import io.github.moosyu.items.talismans.TieredTalisman;
 import io.github.moosyu.util.UnshatteredUtils;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -74,9 +72,9 @@ public class TalismansMenu extends AbstractContainerMenu {
                                     && existing.getItem() instanceof TieredTalisman existingTiered
                                     && placingTiered.tierIdentifier.equals(existingTiered.tierIdentifier)
                             ) {
-                                if (player.level().isClientSide() && !sentTieredError) {
+                                if (!sentTieredError && player instanceof LocalPlayer localPlayer) {
                                     sentTieredError = true;
-                                    player.sendSystemMessage(Component.translatable("screen.unshattered.talisman.tiered_block").withColor(UnshatteredUtils.RED));
+                                    localPlayer.sendOverlayMessage(Component.translatable("screen.unshattered.talisman.tiered_block").withColor(UnshatteredUtils.RED));
                                 }
                                 return false;
                             }

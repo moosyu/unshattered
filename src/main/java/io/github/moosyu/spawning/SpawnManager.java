@@ -4,7 +4,7 @@ import io.github.moosyu.data.UnshatteredDataMaps;
 import io.github.moosyu.data.attachments.UnshatteredAttachments;
 import io.github.moosyu.data.regions.Region;
 import io.github.moosyu.data.regions.RegionAreas;
-import io.github.moosyu.events.DataPackRegistryHandler;
+import io.github.moosyu.data.handlers.DataPackRegistryHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
@@ -89,10 +89,7 @@ public class SpawnManager {
 
     @SubscribeEvent
     public static void onJoin(EntityJoinLevelEvent event) {
-        if (!(event.getLevel() instanceof ServerLevel level)
-                || level.isClientSide()
-                || !(event.getEntity() instanceof Mob mob)
-        ) {
+        if (!(event.getLevel() instanceof ServerLevel) || !(event.getEntity() instanceof Mob mob)) {
             return;
         }
 
@@ -103,10 +100,7 @@ public class SpawnManager {
 
     @SubscribeEvent
     public static void onLeave(EntityLeaveLevelEvent event) {
-        if (!(event.getLevel() instanceof ServerLevel level)
-                || level.isClientSide()
-                || !(event.getEntity() instanceof Mob mob)
-        ) {
+        if (!(event.getLevel() instanceof ServerLevel) || !(event.getEntity() instanceof Mob mob)) {
             return;
         }
 

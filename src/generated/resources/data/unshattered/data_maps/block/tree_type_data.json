@@ -1,0 +1,8 @@
+{
+  "values": {
+    "#minecraft:birch_logs": "birch",
+    "#minecraft:oak_logs": "oak",
+    "#minecraft:spruce_logs": "spruce",
+    "unshattered:fig_log": "fig"
+  }
+}

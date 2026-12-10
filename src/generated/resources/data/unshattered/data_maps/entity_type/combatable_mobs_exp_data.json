@@ -71,6 +71,42 @@
         }
       }
     ],
+    "minecraft:camel": [
+      {
+        "combat_fortune_boosted": false,
+        "drop_data": {
+          "drop_chance": 0.1,
+          "reward": {
+            "type": "item",
+            "item_range": {
+              "item": "unshattered:sand_caked_bone",
+              "max_amount": 1,
+              "min_amount": 1
+            }
+          }
+        }
+      },
+      {
+        "combat_fortune_boosted": false,
+        "drop_data": {
+          "reward": {
+            "type": "coins",
+            "max": 5,
+            "min": 5
+          }
+        }
+      },
+      {
+        "combat_fortune_boosted": false,
+        "drop_data": {
+          "reward": {
+            "type": "experience",
+            "experience_amount": 15.0,
+            "skill": "farming"
+          }
+        }
+      }
+    ],
     "minecraft:cave_spider": [
       {
         "combat_fortune_boosted": false,
@@ -1411,7 +1447,7 @@
           "reward": {
             "type": "experience",
             "experience_amount": 15.0,
-            "skill": "combat"
+            "skill": "farming"
           }
         }
       }
@@ -1514,7 +1550,7 @@
           "reward": {
             "type": "experience",
             "experience_amount": 15.0,
-            "skill": "combat"
+            "skill": "farming"
           }
         }
       }
@@ -1666,6 +1702,137 @@
           "reward": {
             "type": "experience",
             "experience_amount": 10.0,
+            "skill": "combat"
+          }
+        }
+      }
+    ],
+    "unshattered:sea_witch": [
+      {
+        "combat_fortune_boosted": false,
+        "drop_data": {
+          "reward": {
+            "type": "item",
+            "item_range": {
+              "item": "minecraft:cod",
+              "max_amount": 4,
+              "min_amount": 1
+            }
+          }
+        }
+      },
+      {
+        "combat_fortune_boosted": false,
+        "drop_data": {
+          "reward": {
+            "type": "item",
+            "item_range": {
+              "item": "minecraft:glowstone_dust",
+              "max_amount": 9,
+              "min_amount": 3
+            }
+          }
+        }
+      },
+      {
+        "combat_fortune_boosted": false,
+        "drop_data": {
+          "drop_chance": 0.5,
+          "reward": {
+            "type": "item",
+            "item_range": {
+              "item": "unshattered:enchanted_glowstone",
+              "max_amount": 2,
+              "min_amount": 1
+            }
+          }
+        }
+      },
+      {
+        "combat_fortune_boosted": false,
+        "drop_data": {
+          "drop_chance": 0.01,
+          "reward": {
+            "type": "item",
+            "item_range": {
+              "item": "unshattered:enchanted_glowstone_block",
+              "max_amount": 1,
+              "min_amount": 1
+            }
+          }
+        }
+      },
+      {
+        "combat_fortune_boosted": true,
+        "drop_data": {
+          "reward": {
+            "type": "item",
+            "item_range": {
+              "item": "minecraft:redstone",
+              "max_amount": 9,
+              "min_amount": 3
+            }
+          }
+        }
+      },
+      {
+        "combat_fortune_boosted": false,
+        "drop_data": {
+          "drop_chance": 0.5,
+          "reward": {
+            "type": "item",
+            "item_range": {
+              "item": "unshattered:enchanted_redstone",
+              "max_amount": 2,
+              "min_amount": 1
+            }
+          }
+        }
+      },
+      {
+        "combat_fortune_boosted": true,
+        "drop_data": {
+          "drop_chance": 0.01,
+          "reward": {
+            "type": "item",
+            "item_range": {
+              "item": "unshattered:enchanted_redstone_block",
+              "max_amount": 1,
+              "min_amount": 1
+            }
+          }
+        }
+      },
+      {
+        "combat_fortune_boosted": true,
+        "drop_data": {
+          "drop_chance": 0.05,
+          "reward": {
+            "type": "item",
+            "item_range": {
+              "item": "unshattered:witch_hat",
+              "max_amount": 1,
+              "min_amount": 1
+            }
+          }
+        }
+      },
+      {
+        "combat_fortune_boosted": false,
+        "drop_data": {
+          "reward": {
+            "type": "coins",
+            "max": 35,
+            "min": 35
+          }
+        }
+      },
+      {
+        "combat_fortune_boosted": false,
+        "drop_data": {
+          "reward": {
+            "type": "experience",
+            "experience_amount": 50.0,
             "skill": "combat"
           }
         }

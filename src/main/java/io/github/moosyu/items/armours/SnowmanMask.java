@@ -21,19 +21,21 @@ import java.util.function.Supplier;
 
 public class SnowmanMask extends Item implements AbilityItem {
     public SnowmanMask(Properties properties) {
-        super(properties.component(DataComponents.EQUIPPABLE,
-                Equippable.builder(EquipmentSlot.HEAD)
-                        .setEquipSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.ARMOR_EQUIP_LEATHER.value()))
-                        .setAsset(UnshatteredArmourMaterials.SNOWMAN_MASK_KEY)
-                        .build()
-        ) .attributes(ItemAttributeModifiers.builder()
-                .add(UnshatteredAttributeValue.MAX_HEALTH.holder,
-                        new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("snowman_mask_helmet_health"),
-                                10,
-                                AttributeModifier.Operation.ADD_VALUE),
-                        EquipmentSlotGroup.HEAD
-                ).build()
-        ));
+        super(properties.stacksTo(1)
+                .component(DataComponents.EQUIPPABLE,
+                        Equippable.builder(EquipmentSlot.HEAD)
+                                .setEquipSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.ARMOR_EQUIP_LEATHER.value()))
+                                .setAsset(UnshatteredArmourMaterials.SNOWMAN_MASK_KEY)
+                                .build()
+                ).attributes(ItemAttributeModifiers.builder()
+                        .add(UnshatteredAttributeValue.MAX_HEALTH.holder,
+                                new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("snowman_mask_helmet_health"),
+                                        10,
+                                        AttributeModifier.Operation.ADD_VALUE),
+                                EquipmentSlotGroup.HEAD
+                        ).build()
+                )
+        );
     }
 
     @Override

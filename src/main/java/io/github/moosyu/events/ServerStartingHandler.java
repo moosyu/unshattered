@@ -1,9 +1,11 @@
 package io.github.moosyu.events;
 
 import io.github.moosyu.Unshattered;
+import io.github.moosyu.data.handlers.DataPackRegistryHandler;
 import io.github.moosyu.data.regions.BoundaryCoordinates;
 import io.github.moosyu.data.regions.RegionAreas;
 import io.github.moosyu.data.regions.UnshatteredRegions;
+import io.github.moosyu.player.foraging.TreeIndex;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -13,7 +15,7 @@ import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import org.joml.Vector2i;
 
 import static io.github.moosyu.Unshattered.MODID;
-import static io.github.moosyu.events.DataPackRegistryHandler.REGION_BOUNDARY_REGISTRY_KEY;
+import static io.github.moosyu.data.handlers.DataPackRegistryHandler.REGION_BOUNDARY_REGISTRY_KEY;
 import static net.minecraft.world.level.Level.OVERWORLD;
 
 @EventBusSubscriber(modid = MODID)
@@ -34,5 +36,7 @@ public class ServerStartingHandler {
             Vector2i boundaryCoordinatesLength = boundaryCoordinates.getRectangleLengths();
             RegionAreas.createRegionAreaGrid(new Vector2i(boundaryCoordinatesLength.x, boundaryCoordinatesLength.y), registryAccess.lookupOrThrow(REGION_BOUNDARY_REGISTRY_KEY).stream().toList());
         }
+
+        TreeIndex.treeIndex = TreeIndex.create(registryAccess.lookupOrThrow(DataPackRegistryHandler.TREE_REGISTRY_KEY));
     }
 }

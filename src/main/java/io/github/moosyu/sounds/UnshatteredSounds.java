@@ -13,4 +13,6 @@ public class UnshatteredSounds {
     public static final Holder<SoundEvent> FEROCITY_TRIGGER_SOUND = SOUND_EVENTS.register("ferocity_trigger_sound", SoundEvent::createVariableRangeEvent);
 
     public static final Holder<SoundEvent> ICICLE_PLACE = SOUND_EVENTS.register("icicle_place", SoundEvent::createVariableRangeEvent);
+
+    public static final Holder<SoundEvent> ICICLE_HIT = SOUND_EVENTS.register("icicle_hit", SoundEvent::createVariableRangeEvent);
 }

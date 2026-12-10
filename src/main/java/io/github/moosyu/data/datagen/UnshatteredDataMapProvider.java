@@ -6,8 +6,8 @@ import io.github.moosyu.data.VendorItem;
 import io.github.moosyu.data.attachments.PlayerSkillsAttachment;
 import io.github.moosyu.blocks.UnshatteredBlocks;
 import io.github.moosyu.data.drops.*;
-import io.github.moosyu.data.fishing.FishingCondition;
-import io.github.moosyu.data.fishing.FishingWeightEntry;
+import io.github.moosyu.player.fishing.FishingCondition;
+import io.github.moosyu.player.fishing.FishingWeightEntry;
 import io.github.moosyu.data.regions.Region;
 import io.github.moosyu.entities.UnshatteredEntities;
 import io.github.moosyu.entities.decoration.present.PresentTypes;
@@ -15,6 +15,7 @@ import io.github.moosyu.items.ItemRange;
 import io.github.moosyu.items.ItemType;
 import io.github.moosyu.items.UnshatteredItems;
 import io.github.moosyu.items.UnshatteredRarity;
+import io.github.moosyu.player.foraging.TreeType;
 import io.github.moosyu.spawning.EntitySpawnPoint;
 import io.github.moosyu.util.UnshatteredUtils;
 import net.minecraft.core.BlockPos;
@@ -23,14 +24,14 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.data.DataMapProvider;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -189,6 +190,21 @@ public class UnshatteredDataMapProvider extends DataMapProvider {
         setBaseData(UnshatteredItems.FROSTY_ARM, ItemType.WAND, UnshatteredRarity.RARE, 25000);
         setBaseData(UnshatteredItems.HILT_OF_TRUE_ICE, ItemType.MATERIAL, UnshatteredRarity.LEGENDARY, 100000);
         setBaseData(UnshatteredItems.YETI_SWORD, ItemType.SWORD, UnshatteredRarity.LEGENDARY, 1000000);
+        setBaseData(UnshatteredItems.WITCH_HAT, ItemType.HELMET, UnshatteredRarity.RARE, 1000);
+        setBaseData(UnshatteredItems.ENCHANTED_GLOWSTONE, ItemType.MATERIAL, UnshatteredRarity.UNCOMMON, 320);
+        setBaseData(UnshatteredItems.ENCHANTED_GLOWSTONE_BLOCK, ItemType.MATERIAL, UnshatteredRarity.RARE, 51200);
+        setBaseData(Items.COPPER_INGOT, ItemType.MATERIAL, UnshatteredRarity.COMMON, 1);
+        setBaseData(UnshatteredItems.ENCHANTED_COPPER_INGOT, ItemType.MATERIAL, UnshatteredRarity.UNCOMMON, 160);
+        setBaseData(UnshatteredItems.ENCHANTED_COPPER_BLOCK, ItemType.MATERIAL, UnshatteredRarity.RARE, 25600);
+        setBaseData(Items.GLOWSTONE_DUST, ItemType.MATERIAL, UnshatteredRarity.COMMON, 2);
+        setBaseData(Items.GLOWSTONE, ItemType.MATERIAL, UnshatteredRarity.COMMON, 18);
+        setBaseData(Items.SNOW_BLOCK, ItemType.MATERIAL, UnshatteredRarity.COMMON, 4);
+        setBaseData(UnshatteredItems.SAND_CAKED_BONE, ItemType.MATERIAL, UnshatteredRarity.COMMON, 15);
+        setBaseData(UnshatteredItems.OASIS_TALISMAN, ItemType.TALISMAN, UnshatteredRarity.UNCOMMON, 250);
+        setBaseData(UnshatteredItems.SNOWSUIT_HELMET, ItemType.HELMET, UnshatteredRarity.EPIC, 4000);
+        setBaseData(UnshatteredItems.SNOWSUIT_CHESTPLATE, ItemType.CHESTPLATE, UnshatteredRarity.EPIC, 4000);
+        setBaseData(UnshatteredItems.SNOWSUIT_LEGGINGS, ItemType.LEGGINGS, UnshatteredRarity.EPIC, 4000);
+        setBaseData(UnshatteredItems.SNOWSUIT_BOOTS, ItemType.BOOTS, UnshatteredRarity.EPIC, 4000);
 
         createSimpleBlockDropData(BLOCK_BREAK_BUILDER, UnshatteredBlocks.BREAKABLE_FIG_LOG_BLOCK, new ItemRange(UnshatteredItems.FIG_LOG.get()), PlayerSkillsAttachment.Skill.FORAGING, 15);
         createSimpleBlockDropData(BLOCK_BREAK_BUILDER, UnshatteredBlocks.BREAKABLE_STONE_BLOCK, new ItemRange(Items.COBBLESTONE), PlayerSkillsAttachment.Skill.MINING, 1);
@@ -328,12 +344,14 @@ public class UnshatteredDataMapProvider extends DataMapProvider {
         builder(FISHABLE_MOBS_EXP_DATA)
                 .add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(EntityType.SQUID), 25.0f, false)
                 .add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(EntityType.GLOW_SQUID), 90.0f, false)
+                .add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(UnshatteredEntities.SEA_WALKER.get()), 30.0f, false)
                 .add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(UnshatteredEntities.OASIS_SHEEP.get()), 40.0f, false)
                 .add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(UnshatteredEntities.OASIS_RABBIT.get()), 40.0f, false)
                 .add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(UnshatteredEntities.FROZEN_STEVE.get()), 25.0f, false)
                 .add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(UnshatteredEntities.GRINCH.get()), 300.0f, false)
                 .add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(UnshatteredEntities.FROSTY.get()), 200.0f, false)
-                .add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(UnshatteredEntities.YETI.get()), 1000.0f, false);
+                .add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(UnshatteredEntities.YETI.get()), 1000.0f, false)
+                .add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(UnshatteredEntities.SEA_WITCH.get()), 350.0f, false);
 
         builder(COMBATABLE_MOBS_LOOT_DATA)
                 .add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(EntityType.ZOMBIE),
@@ -406,33 +424,33 @@ public class UnshatteredDataMapProvider extends DataMapProvider {
                 .add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(EntityType.SHEEP),
                         List.of(new MobItemDropData(Items.MUTTON, 1, 2, 1.0f, false),
                                 new MobItemDropData(Items.WHITE_WOOL, false),
-                                new MobItemDropData(PlayerSkillsAttachment.Skill.FARMING, 3.0f)
+                                new MobItemDropData(3.0f, PlayerSkillsAttachment.Skill.FARMING)
                         ), false)
                 .add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(EntityType.COW),
                         List.of(new MobItemDropData(Items.BEEF, false),
                                 new MobItemDropData(Items.LEATHER, false),
-                                new MobItemDropData(PlayerSkillsAttachment.Skill.FARMING, 3.0f)
+                                new MobItemDropData(3.0f, PlayerSkillsAttachment.Skill.FARMING)
                         ), false)
                 .add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(EntityType.CHICKEN),
                         List.of(new MobItemDropData(Items.FEATHER, false),
                                 new MobItemDropData(Items.CHICKEN, false),
-                                new MobItemDropData(PlayerSkillsAttachment.Skill.FARMING, 2.0f)
+                                new MobItemDropData(2.0f, PlayerSkillsAttachment.Skill.FARMING)
                         ), false)
                 .add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(EntityType.RABBIT),
                         List.of(new MobItemDropData(Items.RABBIT, false),
                                 new MobItemDropData(Items.RABBIT_HIDE, 0.7f, false),
                                 new MobItemDropData(Items.RABBIT_FOOT, 0.7f, false),
-                                new MobItemDropData(PlayerSkillsAttachment.Skill.FARMING, 5.0f)
+                                new MobItemDropData(5.0f, PlayerSkillsAttachment.Skill.FARMING)
                         ), false)
                 .add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(EntityType.PIG),
                         List.of(new MobItemDropData(Items.PORKCHOP, false),
-                                new MobItemDropData(PlayerSkillsAttachment.Skill.FARMING, 3.0f)
+                                new MobItemDropData(3.0f, PlayerSkillsAttachment.Skill.FARMING)
                         ), false)
                 .add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(EntityType.MOOSHROOM),
                         List.of(new MobItemDropData(Items.BEEF, false),
                                 new MobItemDropData(Items.RED_MUSHROOM, 1, 4, 1.0f, false),
                                 new MobItemDropData(Items.LEATHER, false),
-                                new MobItemDropData(PlayerSkillsAttachment.Skill.FARMING, 5.0f)
+                                new MobItemDropData(5.0f, PlayerSkillsAttachment.Skill.FARMING)
                         ), false)
                 .add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(EntityType.ENDERMITE),
                         List.of(new MobItemDropData(Items.END_STONE, 1, 2, 1.0f, false),
@@ -505,7 +523,7 @@ public class UnshatteredDataMapProvider extends DataMapProvider {
                                 new MobItemDropData(UnshatteredItems.ENCHANTED_RAW_MUTTON, 10, 15, 0.05f, true),
                                 new MobItemDropData(UnshatteredItems.ENCHANTED_COOKED_MUTTON, 1, 0.001f, true),
                                 new MobItemDropData(4),
-                                new MobItemDropData(15.0f)
+                                new MobItemDropData(15.0f, PlayerSkillsAttachment.Skill.FARMING)
                         ), false)
                 .add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(UnshatteredEntities.OASIS_RABBIT.get()),
                         List.of(new MobItemDropData(Items.LILY_PAD, 1, 1.0f, false),
@@ -516,7 +534,7 @@ public class UnshatteredDataMapProvider extends DataMapProvider {
                                 new MobItemDropData(UnshatteredItems.ENCHANTED_RAW_RABBIT, 10, 15, 0.05f, true),
                                 new MobItemDropData(UnshatteredItems.ENCHANTED_COOKED_RABBIT, 1, 0.001f, true),
                                 new MobItemDropData(4),
-                                new MobItemDropData(15.0f)
+                                new MobItemDropData(15.0f, PlayerSkillsAttachment.Skill.FARMING)
                         ), false)
                 .add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(UnshatteredEntities.FROZEN_STEVE.get()),
                         List.of(new MobItemDropData(Items.ICE, 2, 4, 1.0f, false),
@@ -555,6 +573,23 @@ public class UnshatteredDataMapProvider extends DataMapProvider {
                                 new MobItemDropData(UnshatteredItems.HILT_OF_TRUE_ICE, 1, 0.05f, true),
                                 new MobItemDropData(2000),
                                 new MobItemDropData(500.0f)
+                        ), false
+                ).add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(UnshatteredEntities.SEA_WITCH.get()),
+                        List.of(new MobItemDropData(Items.COD, 1, 4, 1.0f, false),
+                                new MobItemDropData(Items.GLOWSTONE_DUST, 3, 9, 1.0f, false),
+                                new MobItemDropData(UnshatteredItems.ENCHANTED_GLOWSTONE, 1, 2, 0.5f, false),
+                                new MobItemDropData(UnshatteredItems.ENCHANTED_GLOWSTONE_BLOCK, 0.01f, false),
+                                new MobItemDropData(Items.REDSTONE, 3, 9, 1.0f, true),
+                                new MobItemDropData(UnshatteredItems.ENCHANTED_REDSTONE, 1, 2, 0.5f, false),
+                                new MobItemDropData(UnshatteredItems.ENCHANTED_REDSTONE_BLOCK, 0.01f, true),
+                                new MobItemDropData(UnshatteredItems.WITCH_HAT, 0.05f, true),
+                                new MobItemDropData(35),
+                                new MobItemDropData(50.0f)
+                        ), false
+                ).add(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(EntityType.CAMEL),
+                        List.of(new MobItemDropData(UnshatteredItems.SAND_CAKED_BONE, 1, 0.1f, false),
+                                new MobItemDropData(5),
+                                new MobItemDropData(15.0f, PlayerSkillsAttachment.Skill.FARMING)
                         ), false
                 );
 
@@ -1116,7 +1151,11 @@ public class UnshatteredDataMapProvider extends DataMapProvider {
                 new WeightedDropData[] {
                         new WeightedDropData(new ItemReward(new ItemRange(UnshatteredItems.NORTH_STAR, 5)), 2000),
                         new WeightedDropData(new CoinReward(1000, 10000), 2000),
-                        new WeightedDropData(new ItemReward(UnshatteredItems.GIFT_THE_FISH), 4)
+                        new WeightedDropData(new ItemReward(UnshatteredItems.GIFT_THE_FISH), 4),
+                        new WeightedDropData(new ItemReward(UnshatteredItems.SNOWSUIT_HELMET), 2),
+                        new WeightedDropData(new ItemReward(UnshatteredItems.SNOWSUIT_CHESTPLATE), 2),
+                        new WeightedDropData(new ItemReward(UnshatteredItems.SNOWSUIT_LEGGINGS), 2),
+                        new WeightedDropData(new ItemReward(UnshatteredItems.SNOWSUIT_BOOTS), 2)
                 },
                 allSkillExperience(500, 1000).toArray(WeightedDropData[]::new),
                 allSkillExperience(1000, 200).toArray(WeightedDropData[]::new)
@@ -1128,6 +1167,10 @@ public class UnshatteredDataMapProvider extends DataMapProvider {
                         new WeightedDropData(new CoinReward(2000, 20000), 2000),
                         new WeightedDropData(new ItemReward(UnshatteredItems.WINTER_SACK), 50),
                         new WeightedDropData(new ItemReward(UnshatteredItems.GIFT_THE_FISH), 5),
+                        new WeightedDropData(new ItemReward(UnshatteredItems.SNOWSUIT_HELMET), 4),
+                        new WeightedDropData(new ItemReward(UnshatteredItems.SNOWSUIT_CHESTPLATE), 6),
+                        new WeightedDropData(new ItemReward(UnshatteredItems.SNOWSUIT_LEGGINGS), 6),
+                        new WeightedDropData(new ItemReward(UnshatteredItems.SNOWSUIT_BOOTS), 4),
                         new WeightedDropData(new ItemReward(UnshatteredItems.GOLDEN_PRESENT), 2),
                         new WeightedDropData(new ItemReward(UnshatteredItems.SNOWMAN_MASK), 1)
                 },
@@ -1143,6 +1186,10 @@ public class UnshatteredDataMapProvider extends DataMapProvider {
                         new WeightedDropData(new CoinReward(20000, 100000), 750),
                         new WeightedDropData(new CoinReward(500000, 1000000), 20),
                         new WeightedDropData(new ItemReward(UnshatteredItems.WINTER_SACK), 70),
+                        new WeightedDropData(new ItemReward(UnshatteredItems.SNOWSUIT_HELMET), 25),
+                        new WeightedDropData(new ItemReward(UnshatteredItems.SNOWSUIT_CHESTPLATE), 25),
+                        new WeightedDropData(new ItemReward(UnshatteredItems.SNOWSUIT_LEGGINGS), 25),
+                        new WeightedDropData(new ItemReward(UnshatteredItems.SNOWSUIT_BOOTS), 25),
                         new WeightedDropData(new ItemReward(UnshatteredItems.GIFT_THE_FISH), 6),
                         new WeightedDropData(new ItemReward(UnshatteredItems.GOLDEN_PRESENT), 5),
                         new WeightedDropData(new ItemReward(UnshatteredItems.KRAMPUS_HELMET), 4),
@@ -1152,6 +1199,11 @@ public class UnshatteredDataMapProvider extends DataMapProvider {
                 allSkillExperience(3000, 500).toArray(WeightedDropData[]::new),
                 allSkillExperience(5000, 100).toArray(WeightedDropData[]::new)
         ));
+
+        builder(TREE_TYPE_DATA).add(BlockTags.OAK_LOGS, TreeType.OAK, false)
+                .add(BlockTags.BIRCH_LOGS, TreeType.BIRCH, false)
+                .add(BlockTags.SPRUCE_LOGS, TreeType.SPRUCE, false)
+                .add(BuiltInRegistries.BLOCK.wrapAsHolder(UnshatteredBlocks.FIG_LOG_BLOCK.get()), TreeType.FIG, false);
     }
 
     private void createSimpleBlockDropData(DataMapProvider.Builder<BlockBreakData, Block> builder, DeferredBlock<Block> block, ItemRange itemRange, PlayerSkillsAttachment.Skill skill, float expAmount) {

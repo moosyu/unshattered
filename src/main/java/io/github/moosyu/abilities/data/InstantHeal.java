@@ -12,10 +12,10 @@ import io.github.moosyu.packets.ZombieSwordEffectsPacket;
 import io.github.moosyu.util.UnshatteredUtils;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.Optional;
 import java.util.function.Supplier;
 
 public class InstantHeal extends ActiveAbility {
@@ -27,30 +27,28 @@ public class InstantHeal extends ActiveAbility {
     }
 
     @Override
-    protected boolean canActivate(AbilityContext context) {
-        Optional<ServerPlayer> optionalPlayer = context.getServerPlayer();
-        Optional<ItemStack> optionalItemStack = context.get(AbilityContextKey.ITEM_STACK);
-        if (optionalPlayer.isEmpty() || optionalItemStack.isEmpty()) {
+    protected boolean canActivate(AbilityCall call) {
+        if (!(call.event() instanceof AbilityEvent.ItemUse(Player player, ItemStack itemStack))) {
             return false;
         }
 
-        ServerPlayer player = optionalPlayer.get();
-        ItemCharges charges = optionalItemStack.get().get(UnshatteredDataComponents.CHARGES.get());
+        ItemCharges charges = itemStack.get(UnshatteredDataComponents.CHARGES.get());
         if (player.getAttribute(UnshatteredAttributeValue.MAX_HEALTH.holder) == null || charges == null) {
             Unshattered.LOGGER.error("max health attribute or charges missing (from {})", id());
             return false;
         }
+
         return player.isCreative() || UnshatteredUtils.passesChargesCheck(player, charges, id());
     }
 
     @Override
-    protected void onActivate(AbilityContext context, boolean refreshing) {
-        ServerPlayer player = context.getServerPlayer().orElseThrow();
-        ItemStack itemStack = context.get(AbilityContextKey.ITEM_STACK).orElseThrow();
+    protected void onActivate(AbilityCall call, boolean refreshing) {
+        if (!(call.event() instanceof AbilityEvent.ItemUse(Player player, ItemStack itemStack)) || !(player instanceof ServerPlayer serverPlayer)) {
+            return;
+        }
 
         if (!player.isCreative()) {
             ItemCharges charges = itemStack.get(UnshatteredDataComponents.CHARGES.get());
-
             if (charges != null) {
                 itemStack.set(UnshatteredDataComponents.CHARGES.get(), charges.decrementCharges());
             }
@@ -60,20 +58,17 @@ public class InstantHeal extends ActiveAbility {
         player.getData(UnshatteredAttachments.PLAYER_STATE.get())
                 .increaseStatValue(PlayerStateAttachment.Stat.HEALTH, healAmount + maxHealth * 0.05, player);
 
-        PacketDistributor.sendToPlayer(player, new ZombieSwordEffectsPacket());
+        PacketDistributor.sendToPlayer(serverPlayer, new ZombieSwordEffectsPacket());
     }
 
     @Override
-    protected long effectDuration(AbilityContext context) {
-        ServerPlayer player = context.getServerPlayer().orElseThrow();
-        if (player.isCreative()) {
+    protected long effectDuration(AbilityCall call) {
+        if (call.player().isCreative() || !(call.event() instanceof AbilityEvent.ItemUse event)) {
             return 0;
         }
 
-        return context.get(AbilityContextKey.ITEM_STACK)
-                .map(itemStack -> itemStack.get(UnshatteredDataComponents.CHARGES.get()))
-                .map(ItemCharges::rechargeTime)
-                .orElse(0);
+        ItemCharges charges = event.itemStack().get(UnshatteredDataComponents.CHARGES.get());
+        return charges == null ? 0 : charges.rechargeTime();
     }
 
     @Override
@@ -82,30 +77,15 @@ public class InstantHeal extends ActiveAbility {
     }
 
     @Override
-    public void onFinish(AbilityContext context) {
-        context.get(AbilityContextKey.PLAYER).ifPresent(player -> {
-            ItemStack itemStack = null;
+    protected void onFinish(AbilityCall call) {
+        ItemStack itemStack = call.source();
+        if (itemStack == null) {
+            return;
+        }
 
-            Inventory inventory = player.getInventory();
-            for (int i = 0; i < inventory.getContainerSize(); i++) {
-                ItemStack currentItemStack = inventory.getItem(i);
-                if (currentItemStack.getItem() instanceof AbilityItem item) {
-                    for (Supplier<? extends Ability> ability : item.abilities()) {
-                        if (ability.get() == this) {
-                            itemStack = currentItemStack;
-                        }
-                    }
-                }
-            }
-
-            if (itemStack == null) {
-                return;
-            }
-
-            ItemCharges charges = itemStack.get(UnshatteredDataComponents.CHARGES.get());
-            if (charges != null) {
-                itemStack.set(UnshatteredDataComponents.CHARGES.get(), charges.incrementCharges());
-            }
-        });
+        ItemCharges charges = itemStack.get(UnshatteredDataComponents.CHARGES.get());
+        if (charges != null) {
+            itemStack.set(UnshatteredDataComponents.CHARGES.get(), charges.incrementCharges());
+        }
     }
 }

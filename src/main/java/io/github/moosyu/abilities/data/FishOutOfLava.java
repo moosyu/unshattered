@@ -4,7 +4,9 @@ import io.github.moosyu.abilities.*;
 import io.github.moosyu.data.components.ItemAbility;
 import io.github.moosyu.data.datagen.UnshatteredEntityTagsProvider;
 import io.github.moosyu.util.UnshatteredUtils;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
@@ -14,21 +16,14 @@ public class FishOutOfLava extends Ability {
     }
 
     @Override
-    public boolean conditionsMet(AbilityContext context) {
-        LivingEntity target = context.get(AbilityContextKey.TARGET).orElse(null);
-        ItemStack rod = context.get(AbilityContextKey.ITEM_STACK).orElse(null);
-
-        if (rod == null || target == null) {
-            return true;
-        } else {
-            return !target.is(UnshatteredEntityTagsProvider.MAGMATIC);
-        }
+    public boolean conditionsMet(AbilityCall call) {
+        return call.event() instanceof AbilityEvent.DealDamage event && !event.target().is(UnshatteredEntityTagsProvider.MAGMATIC);
     }
 
     @Override
-    public void onTrigger(AbilityContext context) {
-        context.get(AbilityContextKey.PLAYER).ifPresent(player ->
-                player.sendSystemMessage(Component.translatable("combat.messages.unshattered.failed").withColor(UnshatteredUtils.RED))
-        );
+    public void onTrigger(AbilityCall call) {
+        if (call.player() instanceof ServerPlayer serverPlayer) {
+            serverPlayer.sendSystemMessage(Component.translatable("combat.messages.unshattered.failed").withColor(UnshatteredUtils.RED), true);
+        }
     }
 }

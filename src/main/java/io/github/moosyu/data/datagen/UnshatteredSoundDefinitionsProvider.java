@@ -33,5 +33,13 @@ public class UnshatteredSoundDefinitionsProvider extends SoundDefinitionsProvide
                 sound(UnshatteredUtils.getUnshatteredIdentifier("icicle_place_5")),
                 sound(UnshatteredUtils.getUnshatteredIdentifier("icicle_place_6"))
         ).subtitle("sound." + MODID + ".icicle_place"));
+
+        add(UnshatteredSounds.ICICLE_HIT, SoundDefinition.definition().with(
+                sound(UnshatteredUtils.getUnshatteredIdentifier("icicle_hit_1")),
+                sound(UnshatteredUtils.getUnshatteredIdentifier("icicle_hit_2")),
+                sound(UnshatteredUtils.getUnshatteredIdentifier("icicle_hit_3")),
+                sound(UnshatteredUtils.getUnshatteredIdentifier("icicle_hit_4")),
+                sound(UnshatteredUtils.getUnshatteredIdentifier("icicle_hit_5"))
+        ).subtitle("sound." + MODID + ".icicle_hit"));
     }
 }

@@ -1,8 +1,7 @@
 package io.github.moosyu.packets;
 
 import io.github.moosyu.data.regen.RegenPaths;
-import io.github.moosyu.events.DataPackRegistryHandler;
-import io.netty.buffer.ByteBuf;
+import io.github.moosyu.data.handlers.DataPackRegistryHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;

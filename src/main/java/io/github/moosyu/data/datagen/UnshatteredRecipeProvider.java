@@ -170,7 +170,7 @@ public class UnshatteredRecipeProvider extends RecipeProvider {
                 .save(output);
 
         new SizedItemRecipeBuilder(new ItemStackTemplate(UnshatteredItems.HONEYCOMB_RING.get()), RecipeCategory.MISC)
-                .pattern("CCC", "CCC", "CCC")
+                .pattern("CCC", "C C", "CCC")
                 .define('C', singleSizedIngredient(UnshatteredItems.ENCHANTED_HONEYCOMB))
                 .unlockedBy(getHasName(UnshatteredItems.ENCHANTED_HONEYCOMB), has(UnshatteredItems.ENCHANTED_HONEYCOMB))
                 .save(output);
@@ -402,6 +402,12 @@ public class UnshatteredRecipeProvider extends RecipeProvider {
                 .define('H', singleSizedIngredient(UnshatteredItems.HILT_OF_TRUE_ICE))
                 .unlockedBy(getHasName(UnshatteredItems.HILT_OF_TRUE_ICE), has(UnshatteredItems.HILT_OF_TRUE_ICE))
                 .save(output);
+
+        createEnchantedItemWithBlocksRecipe(Items.GLOWSTONE_DUST, Items.GLOWSTONE, UnshatteredItems.ENCHANTED_GLOWSTONE.get(), getHasName(Items.GLOWSTONE_DUST), has(Items.GLOWSTONE_DUST));
+        createEnchantedItemRecipe(UnshatteredItems.ENCHANTED_GLOWSTONE, UnshatteredItems.ENCHANTED_GLOWSTONE_BLOCK.get(), getHasName(UnshatteredItems.ENCHANTED_GLOWSTONE), has(UnshatteredItems.ENCHANTED_GLOWSTONE));
+        createEnchantedItemWithBlocksRecipe(Items.COPPER_INGOT, Items.COPPER_BLOCK, UnshatteredItems.ENCHANTED_COPPER_INGOT.get(), getHasName(Items.COPPER_INGOT), has(Items.COPPER_INGOT));
+        createEnchantedItemRecipe(UnshatteredItems.ENCHANTED_COPPER_INGOT, UnshatteredItems.ENCHANTED_COPPER_BLOCK.get(), getHasName(UnshatteredItems.ENCHANTED_COPPER_INGOT), has(UnshatteredItems.ENCHANTED_COPPER_INGOT));
+
     }
 
     public static class Runner extends RecipeProvider.Runner {

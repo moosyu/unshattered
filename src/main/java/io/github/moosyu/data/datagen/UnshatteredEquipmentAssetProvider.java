@@ -33,6 +33,8 @@ public class UnshatteredEquipmentAssetProvider implements DataProvider {
         output.accept(KRAMPUS_HELMET_KEY, EquipmentClientInfo.builder().addHumanoidLayers(UnshatteredUtils.getUnshatteredIdentifier("krampus_helmet")).build());
         output.accept(SNOWMAN_MASK_KEY, EquipmentClientInfo.builder().addHumanoidLayers(UnshatteredUtils.getUnshatteredIdentifier("snowman_mask")).build());
         output.accept(MINER_ARMOUR_KEY, EquipmentClientInfo.builder().addHumanoidLayers(UnshatteredUtils.getUnshatteredIdentifier("miner")).build());
+        output.accept(WITCH_HAT_KEY, EquipmentClientInfo.builder().addHumanoidLayers(UnshatteredUtils.getUnshatteredIdentifier("witch_hat")).build());
+        output.accept(SNOWSUIT_KEY, EquipmentClientInfo.builder().addHumanoidLayers(UnshatteredUtils.getUnshatteredIdentifier("snowsuit")).build());
     }
 
     @Override

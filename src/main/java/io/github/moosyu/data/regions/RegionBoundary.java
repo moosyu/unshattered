@@ -2,11 +2,9 @@ package io.github.moosyu.data.regions;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.github.moosyu.events.DataPackRegistryHandler;
-import io.github.moosyu.util.UnshatteredCodecs;
+import io.github.moosyu.data.handlers.DataPackRegistryHandler;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.RegistryFixedCodec;
-import org.joml.Vector2i;
 
 /**
  * a boundary in the world for a given region

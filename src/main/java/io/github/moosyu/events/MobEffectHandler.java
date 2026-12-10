@@ -6,7 +6,7 @@ import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 
 import static io.github.moosyu.Unshattered.MODID;
 
-// disables potion effects for players and mobs
+// disables vanilla potion effects for players and mobs
 @EventBusSubscriber(modid = MODID)
 public class MobEffectHandler {
     @SubscribeEvent

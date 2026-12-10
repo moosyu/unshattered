@@ -1,10 +1,11 @@
 package io.github.moosyu.events;
 
 import io.github.moosyu.attributes.UnshatteredAttributeValue;
-import io.github.moosyu.damage.DamageUtils;
-import io.github.moosyu.damage.UnshatteredDamageSource;
+import io.github.moosyu.player.damage.DamageUtils;
+import io.github.moosyu.player.damage.UnshatteredDamageSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
@@ -77,6 +78,8 @@ public class LivingDamageHandler {
                 );
             } else if (damageSource.is(DamageTypeTags.IS_FREEZING)) {
                 // something something freezing damage idk
+            } else if (damageSource.is((DamageTypes.INDIRECT_MAGIC))) {
+                System.out.println(event.getNewDamage());
             } else {
                 LOGGER.error("a damage attribute wasn't defined for: {}", damageSource.getMsgId());
             }

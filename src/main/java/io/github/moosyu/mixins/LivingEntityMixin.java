@@ -1,10 +1,8 @@
 package io.github.moosyu.mixins;
 
 import io.github.moosyu.util.UnshatteredUtils;
-import net.minecraft.client.particle.FireworkParticles;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -18,12 +16,16 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
+    private static final int PERFECT_BLOCK_TICKS = 10;
+    private static final int SHIELD_LOWER_COOLDOWN_TICKS = 10;
+    private static final int SHIELD_DISABLE_COOLDOWN_TICKS = 10;
+
     @Shadow protected ItemStack useItem;
-    @Shadow protected int useItemRemaining;
 
     @Inject(method = "applyItemBlocking", at = @At("HEAD"), cancellable = true)
     private void timedBlock(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Float> cir) {
@@ -38,6 +40,11 @@ public abstract class LivingEntityMixin {
 
         BlocksAttacks blocksAttacks = shield.get(DataComponents.BLOCKS_ATTACKS);
         if (blocksAttacks == null) {
+            return;
+        }
+
+        // damage types such as the yeti's ice breath have to bypass shields even during the perfect block window
+        if (blocksAttacks.bypassedBy().map(bypassed -> bypassed.contains(source.typeHolder())).orElse(false)) {
             return;
         }
 
@@ -57,8 +64,7 @@ public abstract class LivingEntityMixin {
             return;
         }
 
-        if (player.getTicksUsingItem() <= 15) {
-            this.useItemRemaining = this.useItem.getUseDuration(player);
+        if (player.getTicksUsingItem() <= PERFECT_BLOCK_TICKS) {
             Vec3 pos = player.getEyePosition().add(player.getLookAngle().scale(0.6d));
             level.sendParticles(new DustParticleOptions(UnshatteredUtils.CYAN, 1.0f),
                     pos.x,
@@ -73,7 +79,7 @@ public abstract class LivingEntityMixin {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.8f, 1.6f);
             cir.setReturnValue(damage);
         } else {
-            player.getCooldowns().addCooldown(shield, 10);
+            player.getCooldowns().addCooldown(shield, SHIELD_DISABLE_COOLDOWN_TICKS);
             player.stopUsingItem();
 
             if (sourcePosition != null) {
@@ -83,5 +89,21 @@ public abstract class LivingEntityMixin {
 
             cir.setReturnValue(blockable * 0.9f);
         }
+    }
+
+    @Inject(method = "releaseUsingItem", at = @At("HEAD"))
+    private void cooldownWhenShieldLowered(CallbackInfo ci) {
+        if (!((Object) this instanceof ServerPlayer player) || useItem.isEmpty()) {
+            return;
+        }
+
+        if (!useItem.has(DataComponents.BLOCKS_ATTACKS)) {
+            return;
+        }
+        if (player.getCooldowns().isOnCooldown(useItem)) {
+            return;
+        }
+
+        player.getCooldowns().addCooldown(useItem, SHIELD_LOWER_COOLDOWN_TICKS);
     }
 }

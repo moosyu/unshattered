@@ -1,11 +1,11 @@
 package io.github.moosyu.abilities.data;
 
 import io.github.moosyu.abilities.Ability;
-import io.github.moosyu.abilities.AbilityContext;
-import io.github.moosyu.abilities.AbilityContextKey;
+import io.github.moosyu.abilities.AbilityCall;
+import io.github.moosyu.abilities.AbilityEvent;
 import io.github.moosyu.abilities.AbilityTriggerType;
 import io.github.moosyu.attributes.UnshatteredAttributeValue;
-import io.github.moosyu.damage.DamageUtils;
+import io.github.moosyu.player.damage.DamageUtils;
 import io.github.moosyu.data.components.ItemAbility;
 import io.github.moosyu.util.UnshatteredUtils;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,37 +37,21 @@ public class Cleave extends Ability {
     }
 
     @Override
-    public void onTrigger(AbilityContext context) {
-        if (context.get(AbilityContextKey.PLAYER).isEmpty() || context.get(AbilityContextKey.TARGET).isEmpty()) {
+    protected void onTrigger(AbilityCall call) {
+        if (!(call.event() instanceof AbilityEvent.DealDamage event)) {
             return;
         }
 
-        Optional<ServerPlayer> optionalServerPlayer = context.getServerPlayer();
-        if (optionalServerPlayer.isEmpty()) {
+        ServerPlayer player = event.player();
+        if (!CLEAVING.add(player.getUUID())) {
             return;
         }
 
-        ServerPlayer player = optionalServerPlayer.get();
-        LivingEntity target = context.get(AbilityContextKey.TARGET).get();
-        Level level = player.level();
-
-        if (level.isClientSide() || !CLEAVING.add(player.getUUID())) {
-            return;
-        }
-
-        Optional<AttributeInstance> optionalFinalDamageAttribute = UnshatteredUtils.getAttributeInstance(player, UnshatteredAttributeValue.FINAL_DAMAGE_MODIFIER.holder);
+        LivingEntity target = event.target();
+        Optional<AttributeInstance> finalDamage = UnshatteredUtils.getAttributeInstance(player, UnshatteredAttributeValue.FINAL_DAMAGE_MODIFIER.holder);
 
         try {
-            AABB boundingBox = new AABB(
-                    target.getX() - radius,
-                    target.getY() - radius,
-                    target.getZ() - radius,
-                    target.getX() + 1 + radius,
-                    target.getY() + 1 + radius,
-                    target.getZ() + 1 + radius
-            );
-
-            optionalFinalDamageAttribute.ifPresent(attribute -> {
+            finalDamage.ifPresent(attribute -> {
                 attribute.removeModifier(id());
                 attribute.addTransientModifier(new AttributeModifier(
                         id(),
@@ -76,30 +60,24 @@ public class Cleave extends Ability {
                 ));
             });
 
-            // this causes knockback to cleaved enemies which isn't really what i wanted, but we'll see if i ever fix it
-            for (Entity entity : level.getEntities(null, boundingBox)) {
-                if (entity instanceof LivingEntity livingEntity && !(livingEntity instanceof Player) && livingEntity != target) {
-                    DamageUtils.playerDealDamage(player,
-                            livingEntity,
-                            player.getAttributeValue(UnshatteredAttributeValue.DAMAGE.holder),
-                            false,
-                            player.getMainHandItem(),
-                            false,
-                            false
-                    );
-                }
+            AABB boundingBox = target.getBoundingBox().inflate(radius);
+            for (LivingEntity entity : player.level().getEntitiesOfClass(
+                    LivingEntity.class,
+                    boundingBox,
+                    entity -> entity != target && entity.isAlive() && !(entity instanceof Player))) {
+                DamageUtils.playerDealDamage(player,
+                        entity,
+                        player.getAttributeValue(UnshatteredAttributeValue.DAMAGE.holder),
+                        false,
+                        player.getMainHandItem(),
+                        false,
+                        false,
+                        false
+                );
             }
         } finally {
-            optionalFinalDamageAttribute.ifPresent(attribute -> attribute.removeModifier(id()));
+            finalDamage.ifPresent(attribute -> attribute.removeModifier(id()));
             CLEAVING.remove(player.getUUID());
         }
-    }
-
-    @Override
-    public void onFinish(AbilityContext context) {
-        context.get(AbilityContextKey.PLAYER).flatMap(
-                player -> UnshatteredUtils.getAttributeInstance(player,
-                        UnshatteredAttributeValue.FINAL_DAMAGE_MODIFIER.holder)
-        ).ifPresent(attribute -> attribute.removeModifier(id()));
     }
 }

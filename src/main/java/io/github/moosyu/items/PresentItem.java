@@ -30,13 +30,13 @@ public class PresentItem extends Item {
             return InteractionResult.FAIL;
         }
 
-        ItemStack stack = context.getItemInHand();
-        if (player.getCooldowns().isOnCooldown(stack)) {
+        ItemStack itemStack = context.getItemInHand();
+        if (player.getCooldowns().isOnCooldown(itemStack)) {
             return InteractionResult.PASS;
         }
 
-        player.getCooldowns().addCooldown(stack, Present.DURATION / 2);
-        stack.consume(1, player);
+        player.getCooldowns().addCooldown(itemStack, Present.DURATION / 2);
+        itemStack.consume(1, player);
 
         Level level = context.getLevel();
         if (level.isClientSide()) {

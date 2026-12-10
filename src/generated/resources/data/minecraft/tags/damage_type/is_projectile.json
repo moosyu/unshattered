@@ -1,5 +1,9 @@
 {
   "values": [
-    "unshattered:terrain_crush"
+    "unshattered:terrain_crush",
+    "unshattered:terrain_hit",
+    "unshattered:icicle_skewer",
+    "unshattered:frosty_snowball",
+    "unshattered:sea_spirit_collision"
   ]
 }

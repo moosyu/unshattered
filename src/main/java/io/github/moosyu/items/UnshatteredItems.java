@@ -9,6 +9,7 @@ import io.github.moosyu.entities.decoration.present.PresentTypes;
 import io.github.moosyu.items.armours.KrampusHelmet;
 import io.github.moosyu.items.armours.SkeletonHat;
 import io.github.moosyu.items.armours.SnowmanMask;
+import io.github.moosyu.items.armours.WitchHat;
 import io.github.moosyu.items.attachments.*;
 import io.github.moosyu.items.attachments.hooks.CommonHook;
 import io.github.moosyu.items.talismans.*;
@@ -255,8 +256,8 @@ public class UnshatteredItems {
 
     public static final DeferredItem<UnshatteredWaterFishingRod> FISHING_ROD = ITEMS.registerItem("fishing_rod", props -> new UnshatteredWaterFishingRod(props
             .attributes(ItemAttributeModifiers.builder()
-                    .add(UnshatteredAttributeValue.DAMAGE.holder, new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("fishing_rod_damage"), 10, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                    .add(UnshatteredAttributeValue.STRENGTH.holder, new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("fishing_rod_strength"), 10, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                    .add(UnshatteredAttributeValue.DAMAGE.holder, new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("fishing_rod_damage"), 5, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                    .add(UnshatteredAttributeValue.STRENGTH.holder, new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("fishing_rod_strength"), 5, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
                     .build()
             )
     ));
@@ -937,18 +938,6 @@ public class UnshatteredItems {
 
     public static final DeferredItem<EnchantedItem> ENCHANTED_GUNPOWDER = ITEMS.registerItem("enchanted_gunpowder", EnchantedItem::new);
 
-    private static DeferredItem<Item> createSimpleArmourPiece(String name, UnshatteredArmourMaterials.UnshatteredArmourMaterial material, ArmorType type, ItemAttributeModifiers attributeModifiers) {
-        return ITEMS.registerItem(name, props -> new Item(props
-                .stacksTo(1)
-                .component(DataComponents.EQUIPPABLE, Equippable.builder(type.getSlot())
-                        .setEquipSound(material.equipSound())
-                        .setAsset(material.assetId())
-                        .build()
-                )
-                .attributes(attributeModifiers)
-        ));
-    }
-
     public static final DeferredItem<EnchantedItem> ENCHANTED_SLIME_BALL = ITEMS.registerItem("enchanted_slime_ball", EnchantedItem::new);
 
     public static final DeferredItem<EnchantedItem> ENCHANTED_SLIME_BLOCK = ITEMS.registerItem("enchanted_slime_block", EnchantedItem::new);
@@ -1128,4 +1117,106 @@ public class UnshatteredItems {
     public static final DeferredItem<Item> HILT_OF_TRUE_ICE = ITEMS.registerItem("hilt_of_true_ice", props -> new Item(props.stacksTo(1)));
 
     public static final DeferredItem<Item> YETI_SWORD = ITEMS.registerItem("yeti_sword", YetiSword::new);
+
+    public static final DeferredItem<Item> WITCH_HAT = ITEMS.registerItem("witch_hat", WitchHat::new);
+
+    public static final DeferredItem<EnchantedItem> ENCHANTED_GLOWSTONE = ITEMS.registerItem("enchanted_glowstone", EnchantedItem::new);
+
+    public static final DeferredItem<EnchantedItem> ENCHANTED_GLOWSTONE_BLOCK = ITEMS.registerItem("enchanted_glowstone_block", EnchantedItem::new);
+
+    public static final DeferredItem<EnchantedItem> ENCHANTED_COPPER_INGOT = ITEMS.registerItem("enchanted_copper_ingot", EnchantedItem::new);
+
+    public static final DeferredItem<EnchantedItem> ENCHANTED_COPPER_BLOCK = ITEMS.registerItem("enchanted_copper_block", EnchantedItem::new);
+
+    public static final DeferredItem<Item> SAND_CAKED_BONE = ITEMS.registerItem("sand_caked_bone", Item::new);
+
+    public static final DeferredItem<Item> OASIS_TALISMAN = ITEMS.registerItem("oasis_talisman", props -> new BaseAbilityItem(props, UnshatteredAbilities.REFRESHING));
+
+    public static final DeferredItem<Item> SNOWSUIT_HELMET = createSimpleArmourPiece("snowsuit_helmet",
+            UnshatteredArmourMaterials.SNOWSUIT_ARMOUR_MATERIAL,
+            ArmorType.HELMET,
+            ItemAttributeModifiers.builder()
+                    .add(UnshatteredAttributeValue.DEFENCE.holder,
+                            new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("snowsuit_helmet_defence"), 16, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.HEAD
+                    ).add(UnshatteredAttributeValue.FISHING_SPEED.holder,
+                            new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("snowsuit_helmet_fishing_speed"), 5, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.HEAD
+                    ).add(UnshatteredAttributeValue.FISHING_FORTUNE.holder,
+                            new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("snowsuit_helmet_fishing_fortune"), 2, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.HEAD
+                    ).add(UnshatteredAttributeValue.COLD_RESISTANCE.holder,
+                            new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("snowsuit_helmet_cold_resistance"), 19, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.HEAD
+                    ).build()
+    );
+
+    public static final DeferredItem<Item> SNOWSUIT_CHESTPLATE = createSimpleArmourPiece("snowsuit_chestplate",
+            UnshatteredArmourMaterials.SNOWSUIT_ARMOUR_MATERIAL,
+            ArmorType.CHESTPLATE,
+            ItemAttributeModifiers.builder()
+                    .add(UnshatteredAttributeValue.DEFENCE.holder,
+                            new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("snowsuit_chestplate_defence"), 22, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.CHEST
+                    ).add(UnshatteredAttributeValue.FISHING_SPEED.holder,
+                            new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("snowsuit_chestplate_fishing_speed"), 7, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.CHEST
+                    ).add(UnshatteredAttributeValue.FISHING_FORTUNE.holder,
+                            new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("snowsuit_chestplate_fishing_fortune"), 4, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.CHEST
+                    ).add(UnshatteredAttributeValue.COLD_RESISTANCE.holder,
+                            new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("snowsuit_chestplate_cold_resistance"), 22, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.CHEST
+                    ).build()
+    );
+
+    public static final DeferredItem<Item> SNOWSUIT_LEGGINGS = createSimpleArmourPiece("snowsuit_leggings",
+            UnshatteredArmourMaterials.SNOWSUIT_ARMOUR_MATERIAL,
+            ArmorType.LEGGINGS,
+            ItemAttributeModifiers.builder()
+                    .add(UnshatteredAttributeValue.DEFENCE.holder,
+                            new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("snowsuit_leggings_defence"), 20, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.LEGS
+                    ).add(UnshatteredAttributeValue.FISHING_SPEED.holder,
+                            new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("snowsuit_leggings_fishing_speed"), 6, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.LEGS
+                    ).add(UnshatteredAttributeValue.FISHING_FORTUNE.holder,
+                            new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("snowsuit_leggings_fishing_fortune"), 3, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.LEGS
+                    ).add(UnshatteredAttributeValue.COLD_RESISTANCE.holder,
+                            new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("snowsuit_leggings_cold_resistance"), 21, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.LEGS
+                    ).build()
+    );
+
+    public static final DeferredItem<Item> SNOWSUIT_BOOTS = createSimpleArmourPiece("snowsuit_boots",
+            UnshatteredArmourMaterials.SNOWSUIT_ARMOUR_MATERIAL,
+            ArmorType.BOOTS,
+            ItemAttributeModifiers.builder()
+                    .add(UnshatteredAttributeValue.DEFENCE.holder,
+                            new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("snowsuit_boots_defence"), 15, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.FEET
+                    ).add(UnshatteredAttributeValue.FISHING_SPEED.holder,
+                            new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("snowsuit_boots_fishing_speed"), 4, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.FEET
+                    ).add(UnshatteredAttributeValue.FISHING_FORTUNE.holder,
+                            new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("snowsuit_boots_fishing_fortune"), 2, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.FEET
+                    ).add(UnshatteredAttributeValue.COLD_RESISTANCE.holder,
+                            new AttributeModifier(UnshatteredUtils.getUnshatteredIdentifier("snowsuit_boots_cold_resistance"), 18, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.FEET
+                    ).build()
+    );
+
+    private static DeferredItem<Item> createSimpleArmourPiece(String name, UnshatteredArmourMaterials.UnshatteredArmourMaterial material, ArmorType type, ItemAttributeModifiers attributeModifiers) {
+        return ITEMS.registerItem(name, props -> new Item(props
+                .stacksTo(1)
+                .component(DataComponents.EQUIPPABLE, Equippable.builder(type.getSlot())
+                        .setEquipSound(material.equipSound())
+                        .setAsset(material.assetId())
+                        .build()
+                )
+                .attributes(attributeModifiers)
+        ));
+    }
 }

@@ -2,16 +2,9 @@ package io.github.moosyu.data.components;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.github.moosyu.data.dialogue.DialogueChoice;
-import io.github.moosyu.data.dialogue.DialogueEventTypes;
-import io.github.moosyu.data.dialogue.DialogueFlagRequirements;
-import io.github.moosyu.data.dialogue.DialogueNode;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 
 /**
  * @param currentCharges charges the item gets initially

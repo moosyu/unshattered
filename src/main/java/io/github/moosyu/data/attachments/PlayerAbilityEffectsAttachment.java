@@ -6,6 +6,7 @@ import io.github.moosyu.data.components.UnshatteredDataComponents;
 import io.github.moosyu.items.ItemType;
 import io.github.moosyu.util.UnshatteredUtils;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -19,11 +20,10 @@ import net.minecraft.world.phys.HitResult;
 
 import javax.annotation.Nullable;
 import java.util.*;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public final class PlayerAbilityEffectsAttachment {
-    public record ActiveEffectEntry(long expiryTime, @Nullable Consumer<AbilityContext> onExpire) {}
+    public record ActiveEffectEntry(long expiryTime, @Nullable Runnable onExpire) {}
 
     public final Map<Identifier, ActiveEffectEntry> activeEffects = new HashMap<>();
 
@@ -35,31 +35,31 @@ public final class PlayerAbilityEffectsAttachment {
     private long lookCacheTick = -1;
     private BlockState lookedAtState = Blocks.AIR.defaultBlockState();
 
-    public void addActiveEffect(Ability ability, long abilityLength, Level level) {
-        addActiveEffect(ability.id(), abilityLength, level, ability::deactivate);
+    public void addActiveEffect(Ability ability, long abilityLength, Level level, AbilityCall call) {
+        addActiveEffect(ability.id(), abilityLength, level, () -> ability.deactivate(call));
     }
 
     /**
      * @param abilityIdentifier identifier for the ability
      * @param abilityLength length of the ability in ticks
      * @param level server level
-     * @param onExpire consumer to run when effect expires (aside from being removed from active effects)
+     * @param onExpire runnable to run when effect expires (aside from being removed from active effects)
      */
-    public void addActiveEffect(Identifier abilityIdentifier, long abilityLength, Level level, Consumer<AbilityContext> onExpire) {
+    public void addActiveEffect(Identifier abilityIdentifier, long abilityLength, Level level, Runnable onExpire) {
         activeEffects.put(abilityIdentifier, new ActiveEffectEntry(level.getGameTime() + abilityLength, onExpire));
     }
 
     /**
      * cancel an active effect early (expatriation code runs)
      */
-    public void removeActiveEffect(Identifier abilityIdentifier, ServerPlayer player) {
+    public void removeActiveEffect(Identifier abilityIdentifier) {
         ActiveEffectEntry entry = activeEffects.remove(abilityIdentifier);
         if (entry == null) {
             return;
         }
 
         if (entry.onExpire() != null) {
-            entry.onExpire().accept(new AbilityContext().add(AbilityContextKey.PLAYER, player));
+            entry.onExpire().run();
         }
     }
 
@@ -107,10 +107,11 @@ public final class PlayerAbilityEffectsAttachment {
             }
         });
 
+        AbilityEvent passive = new AbilityEvent.Passive(player);
+
         for (Ability oldAbility : abilityItemStacks.keySet()) {
-            AbilityContext oldContext = new AbilityContext().add(AbilityContextKey.PLAYER, player).add(AbilityContextKey.ITEM_STACK, abilityItemStacks.get(oldAbility));
             if (!nextSources.containsKey(oldAbility) && activeAbilities.remove(oldAbility)) {
-                oldAbility.deactivate(oldContext);
+                oldAbility.deactivate(new AbilityCall(passive, abilityItemStacks.get(oldAbility)));
             }
         }
 
@@ -136,9 +137,13 @@ public final class PlayerAbilityEffectsAttachment {
         tickingAbilities = List.copyOf(tickList);
 
         for (Ability ability : tickList) {
-            AbilityContext tickedContext = new AbilityContext().add(AbilityContextKey.PLAYER, player).add(AbilityContextKey.ITEM_STACK, abilityItemStacks.get(ability));
-            if (!(ability.trigger == AbilityTriggerType.TICKED) && !activeAbilities.contains(ability) && ability.conditionsMet(tickedContext)) {
-                ability.activate(tickedContext);
+            if (ability.trigger == AbilityTriggerType.TICKED || activeAbilities.contains(ability)) {
+                continue;
+            }
+
+            AbilityCall call = new AbilityCall(passive, abilityItemStacks.get(ability));
+            if (ability.conditionsMet(call)) {
+                ability.activate(call);
                 activeAbilities.add(ability);
             }
         }
@@ -158,20 +163,29 @@ public final class PlayerAbilityEffectsAttachment {
     }
 
     /**
-     * tick player active effects and ensure ongoing abilities are still having their conditions met
+     * tick player active effects and ensure ongoing abilities are still having their conditions met (serverside only)
      */
-    public void updateEffects(AbilityContext context, Level level) {
-        List<Identifier> finished = new ArrayList<>();
-        for (Map.Entry<Identifier, ActiveEffectEntry> entry : activeEffects.entrySet()) {
-            if (isFinished(entry.getValue(), level)) {
-                finished.add(entry.getKey());
-            }
-        }
+    public void updateEffects(ServerPlayer player) {
+        ServerLevel level = player.level();
 
-        for (Identifier identifier : finished) {
-            ActiveEffectEntry entry = activeEffects.remove(identifier);
-            if (entry != null && entry.onExpire() != null) {
-                entry.onExpire().accept(context);
+        if (!activeEffects.isEmpty()) {
+            List<Identifier> finished = null;
+            for (Map.Entry<Identifier, ActiveEffectEntry> entry : activeEffects.entrySet()) {
+                if (isFinished(entry.getValue(), level)) {
+                    if (finished == null) {
+                        finished = new ArrayList<>();
+                    }
+                    finished.add(entry.getKey());
+                }
+            }
+
+            if (finished != null) {
+                for (Identifier identifier : finished) {
+                    ActiveEffectEntry entry = activeEffects.remove(identifier);
+                    if (entry != null && entry.onExpire() != null) {
+                        entry.onExpire().run();
+                    }
+                }
             }
         }
 
@@ -179,26 +193,30 @@ public final class PlayerAbilityEffectsAttachment {
             return;
         }
 
+        AbilityEvent passive = new AbilityEvent.Passive(player);
+
         for (Ability ability : tickingAbilities) {
             ItemStack source = abilityItemStacks.get(ability);
-            if (source == null) continue;
-            context.add(AbilityContextKey.ITEM_STACK, source);
+            if (source == null) {
+                continue;
+            }
 
-            boolean conditionsMet = ability.conditionsMet(context);
+            AbilityCall call = new AbilityCall(passive, source);
+            boolean conditionsMet = ability.conditionsMet(call);
             boolean wasActive = activeAbilities.contains(ability);
 
             if (conditionsMet) {
                 if (ability.trigger == AbilityTriggerType.TICKED) {
-                    ability.activate(context);
+                    ability.activate(call);
                     activeAbilities.add(ability);
                 } else if (!wasActive) {
-                    ability.activate(context);
+                    ability.activate(call);
                     activeAbilities.add(ability);
                 } else {
-                    ability.applyBonuses(context);
+                    ability.applyBonuses(call);
                 }
             } else if (wasActive) {
-                ability.deactivate(context);
+                ability.deactivate(call);
                 activeAbilities.remove(ability);
             }
         }
@@ -220,18 +238,17 @@ public final class PlayerAbilityEffectsAttachment {
      * tracked sources are kept (they're rescanned on rejoin during applyPassiveEffects)
      */
     public void forceStopEffects(ServerPlayer player) {
-        AbilityContext context = new AbilityContext().add(AbilityContextKey.PLAYER, player);
-
         List<ActiveEffectEntry> effects = new ArrayList<>(activeEffects.values());
         activeEffects.clear();
         for (ActiveEffectEntry effect : effects) {
             if (effect.onExpire() != null) {
-                effect.onExpire().accept(context);
+                effect.onExpire().run();
             }
         }
 
+        AbilityEvent passive = new AbilityEvent.Passive(player);
         for (Ability ability : List.copyOf(activeAbilities)) {
-            ability.deactivate(context);
+            ability.deactivate(new AbilityCall(passive, abilityItemStacks.get(ability)));
         }
 
         activeAbilities.clear();
@@ -242,8 +259,8 @@ public final class PlayerAbilityEffectsAttachment {
         if (now != lookCacheTick) {
             lookCacheTick = now;
             HitResult hit = player.pick(player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE), 0.0f, false);
-            lookedAtState = hit instanceof BlockHitResult b && b.getType() == HitResult.Type.BLOCK
-                    ? player.level().getBlockState(b.getBlockPos())
+            lookedAtState = hit instanceof BlockHitResult hitResult && hitResult.getType() == HitResult.Type.BLOCK
+                    ? player.level().getBlockState(hitResult.getBlockPos())
                     : Blocks.AIR.defaultBlockState();
         }
         return lookedAtState;

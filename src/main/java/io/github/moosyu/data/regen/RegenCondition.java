@@ -1,7 +1,6 @@
 package io.github.moosyu.data.regen;
 
 import com.mojang.serialization.Codec;
-import io.github.moosyu.data.fishing.FishingCondition;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringRepresentable;

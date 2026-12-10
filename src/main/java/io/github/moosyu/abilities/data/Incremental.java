@@ -1,9 +1,6 @@
 package io.github.moosyu.abilities.data;
 
-import io.github.moosyu.abilities.Ability;
-import io.github.moosyu.abilities.AbilityContext;
-import io.github.moosyu.abilities.AbilityContextKey;
-import io.github.moosyu.abilities.AbilityTriggerType;
+import io.github.moosyu.abilities.*;
 import io.github.moosyu.data.components.ItemAbility;
 import io.github.moosyu.data.components.UnshatteredDataComponents;
 import net.minecraft.core.Holder;
@@ -31,16 +28,15 @@ public class Incremental extends Ability {
     }
 
     @Override
-    public boolean conditionsMet(AbilityContext context) {
-        Optional<ItemStack> source = context.get(AbilityContextKey.ITEM_STACK);
-        Optional<ServerPlayer> player = context.getServerPlayer();
-        return source.isPresent() && player.isPresent() && source.get() == player.get().getMainHandItem();
+    public boolean conditionsMet(AbilityCall call) {
+        return call.event() instanceof AbilityEvent.BlockBreak event && event.player().getMainHandItem() == event.tool();
     }
 
     @Override
-    public void onTrigger(AbilityContext context) {
-        int amount = context.get(AbilityContextKey.BROKEN_COUNT).orElse(1);
-        context.get(AbilityContextKey.ITEM_STACK).ifPresent(itemStack -> addIncrements(itemStack, amount));
+    public void onTrigger(AbilityCall call) {
+        if (call.event() instanceof AbilityEvent.BlockBreak event) {
+            addIncrements(event.tool(), event.brokenCount());
+        }
     }
 
     public int getMilestone(ItemStack itemStack) {

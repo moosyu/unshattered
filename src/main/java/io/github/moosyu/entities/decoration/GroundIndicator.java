@@ -8,12 +8,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 
@@ -32,11 +29,12 @@ public class GroundIndicator extends Entity {
 
     public GroundIndicator(EntityType<?> type, Level level) {
         super(type, level);
+        this.noPhysics = true;
     }
 
-    public static GroundIndicator spawn(Level level, Vec3 centre, float width, float depth, int durationTicks, int innerColour, int outlineColour) {
+    public static void spawn(Level level, Vec3 centre, float width, float depth, int durationTicks, int innerColour, int outlineColour) {
         if (level.isClientSide()) {
-            return null;
+            return;
         }
 
         GroundIndicator indicator = new GroundIndicator(UnshatteredEntities.GROUND_INDICATOR.get(), level);
@@ -47,14 +45,6 @@ public class GroundIndicator extends Entity {
         indicator.entityData.set(OUTLINE_COLOUR, outlineColour);
         indicator.entityData.set(DURATION, Math.max(1, durationTicks));
         level.addFreshEntity(indicator);
-        return indicator;
-    }
-
-    public static Vec3 snapToGround(Level level, Entity context, Vec3 position) {
-        // one block up which should hopefully make sure it doesnt start inside a block
-        Vec3 startingPosition = position.add(0, 1, 0);
-        BlockHitResult hit = level.clip(new ClipContext(startingPosition, startingPosition.add(0, -16, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, context));
-        return hit.getType() == HitResult.Type.MISS ? position : hit.getLocation();
     }
 
     @Override
@@ -80,13 +70,12 @@ public class GroundIndicator extends Entity {
     }
 
     public int getOutlineColour() {
-        return entityData.get(INNER_COLOUR);
+        return entityData.get(OUTLINE_COLOUR);
     }
 
     public int getDuration() {
         return entityData.get(DURATION);
     }
-
 
     @Override
     protected void defineSynchedData(SynchedEntityData.@NonNull Builder builder) {

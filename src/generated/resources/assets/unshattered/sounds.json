@@ -5,6 +5,16 @@
     ],
     "subtitle": "sound.unshattered.ferocity_trigger"
   },
+  "icicle_hit": {
+    "sounds": [
+      "unshattered:icicle_hit_1",
+      "unshattered:icicle_hit_2",
+      "unshattered:icicle_hit_3",
+      "unshattered:icicle_hit_4",
+      "unshattered:icicle_hit_5"
+    ],
+    "subtitle": "sound.unshattered.icicle_hit"
+  },
   "icicle_place": {
     "sounds": [
       "unshattered:icicle_place_1",

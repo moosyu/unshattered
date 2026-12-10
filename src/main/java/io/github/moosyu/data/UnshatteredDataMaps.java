@@ -4,12 +4,13 @@ import com.mojang.serialization.Codec;
 import io.github.moosyu.data.drops.BlockBreakData;
 import io.github.moosyu.data.drops.MobItemDropData;
 import io.github.moosyu.data.drops.WeightedDropData;
-import io.github.moosyu.data.fishing.FishingWeightEntry;
+import io.github.moosyu.data.handlers.DataPackRegistryHandler;
+import io.github.moosyu.player.fishing.FishingWeightEntry;
 import io.github.moosyu.data.regions.Region;
 import io.github.moosyu.entities.decoration.present.PresentTypes;
-import io.github.moosyu.events.DataPackRegistryHandler;
 import io.github.moosyu.items.ItemType;
 import io.github.moosyu.items.UnshatteredRarity;
+import io.github.moosyu.player.foraging.TreeType;
 import io.github.moosyu.spawning.EntitySpawnPoint;
 import io.github.moosyu.util.UnshatteredUtils;
 import net.minecraft.core.registries.Registries;
@@ -116,4 +117,11 @@ public final class UnshatteredDataMaps {
             PresentTypes.PRESENT_KEY,
             WeightedDropData.CODEC.listOf()
     ).build();
+
+    public static final DataMapType<Block, TreeType> TREE_TYPE_DATA = DataMapType.builder(
+            UnshatteredUtils.getUnshatteredIdentifier("tree_type_data"),
+            Registries.BLOCK,
+            TreeType.CODEC
+    ).build();
+
 }

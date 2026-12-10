@@ -33,7 +33,6 @@ public class Grinch extends PathfinderMob {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class, 16.0f, 1.0, 1.6));
         goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 0.8));
-
     }
 
     @Override

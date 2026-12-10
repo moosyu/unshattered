@@ -197,7 +197,10 @@ public class UnshatteredItemTagsProvider extends ItemTagsProvider {
                 .add(RED_PRESENT.get())
                 .add(FROSTY_ARM.get())
                 .add(HILT_OF_TRUE_ICE.get())
-                .add(YETI_SWORD.get());
+                .add(YETI_SWORD.get())
+                .add(WITCH_HAT.get())
+                .add(SAND_CAKED_BONE.get())
+                .add(OASIS_TALISMAN.get());
 
         tag(ItemTags.HOES)
                 .add(ROOKIE_HOE.get());

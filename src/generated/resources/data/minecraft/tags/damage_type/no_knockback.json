@@ -1,5 +1,8 @@
 {
   "values": [
-    "unshattered:blood_chalice"
+    "unshattered:blood_chalice",
+    "unshattered:icicle_skewer",
+    "unshattered:yeti_ice_breath",
+    "unshattered:unshattered_damage_effect"
   ]
 }

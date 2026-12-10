@@ -6,13 +6,15 @@ import io.github.moosyu.attributes.UnshatteredAttributeValue;
 import io.github.moosyu.data.UnshatteredDataMaps;
 import io.github.moosyu.data.datagen.UnshatteredItemTagsProvider;
 import io.github.moosyu.items.ItemType;
-import io.github.moosyu.damage.DamageUtils;
+import io.github.moosyu.player.fishing.packets.FishApproachingSyncPacket;
+import io.github.moosyu.player.damage.DamageUtils;
 import io.github.moosyu.items.tools.rods.UnshatteredFishingRod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
@@ -32,6 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.EntityHitResult;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -49,16 +52,18 @@ public abstract class FishingHookMixin extends Projectile {
     private int timeUntilLured;
 
     @Shadow
-    private int timeUntilHooked;
+    public int timeUntilHooked;
 
     @Shadow
-    private int nibble;
+    public int nibble;
 
     @Shadow
     private float fishAngle;
 
     @Shadow
-    private static EntityDataAccessor<Boolean> DATA_BITING;
+    public static EntityDataAccessor<Boolean> DATA_BITING;
+
+    private boolean previouslySentApproachingState = false;
 
     /**
      * vanilla tick() calls FluidState.is(FluidTags.WATER) to decide the fluid height, when to switch from FLYING
@@ -112,7 +117,8 @@ public abstract class FishingHookMixin extends Projectile {
                             false,
                             player.getItemInHand(hand),
                             true,
-                            false
+                            false,
+                            true
                     );
                 }
             }
@@ -234,5 +240,18 @@ public abstract class FishingHookMixin extends Projectile {
         }
 
         return false;
+    }
+
+    @Inject(method = "tick", at = @At("TAIL"))
+    public void updateApproachingState(CallbackInfo ci) {
+        if (level().isClientSide() || !(getOwner() instanceof ServerPlayer serverPlayer)) {
+            return;
+        }
+
+        boolean approaching = timeUntilHooked > 0;
+        if (approaching != previouslySentApproachingState) {
+            previouslySentApproachingState = approaching;
+            PacketDistributor.sendToPlayer(serverPlayer, new FishApproachingSyncPacket(approaching));
+        }
     }
 }

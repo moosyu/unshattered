@@ -2,7 +2,7 @@ package io.github.moosyu.mixins;
 
 import com.google.common.collect.Lists;
 import io.github.moosyu.attributes.UnshatteredAttributeValue;
-import io.github.moosyu.damage.DamageUtils;
+import io.github.moosyu.player.damage.DamageUtils;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
@@ -100,7 +100,8 @@ public abstract class AbstractArrowMixin extends Projectile {
                             false,
                             getWeaponItem(),
                             true,
-                            false
+                            false,
+                            true
                     );
                 }
 

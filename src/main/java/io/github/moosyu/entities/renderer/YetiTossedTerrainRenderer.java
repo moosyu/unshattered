@@ -2,7 +2,9 @@ package io.github.moosyu.entities.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.moosyu.entities.projectile.terrain.TossedTerrain;
+import io.github.moosyu.entities.projectile.terrain.TossedTerrainGroup;
 import io.github.moosyu.entities.projectile.terrain.YetiTossShape;
+import io.github.moosyu.entities.states.TossedTerrainGroupRenderState;
 import io.github.moosyu.entities.states.TossedTerrainRenderState;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
@@ -19,9 +21,8 @@ import org.jspecify.annotations.NonNull;
 import java.util.List;
 
 public class YetiTossedTerrainRenderer extends EntityRenderer<TossedTerrain, TossedTerrainRenderState> {
-    // i think this is the centre?
-    private static final double PIVOT_Y = 1.5;
-    private static final float RADIANS_PER_TICK = 0.3f;
+    private static final float PIVOT = 0.5f;
+    private static final float RADIANS_PER_TICK = 0.2f;
 
     public YetiTossedTerrainRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -37,7 +38,7 @@ public class YetiTossedTerrainRenderer extends EntityRenderer<TossedTerrain, Tos
         super.extractRenderState(tossedTerrain, state, partialTicks);
 
         BlockPos blockPos = BlockPos.containing(tossedTerrain.getX(), tossedTerrain.getBoundingBox().maxY, tossedTerrain.getZ());
-        List<BlockState> states = tossedTerrain.getBlockStates();
+        BlockState blockState = tossedTerrain.getBlockState();
         Vec3 velocity = tossedTerrain.getDeltaMovement();
         double horizontalMagnitude = Math.sqrt(Mth.square(velocity.x) + Mth.square(velocity.z));
 
@@ -50,44 +51,27 @@ public class YetiTossedTerrainRenderer extends EntityRenderer<TossedTerrain, Tos
             state.dirZ = 1;
         }
 
-        state.blocks.clear();
-        for (int i = 0; i < states.size(); i++) {
-            MovingBlockRenderState block = new MovingBlockRenderState();
-            // rotation gets weird as it moves as the seed will keep changing, this sets a static one
-            block.randomSeedPos = new BlockPos(tossedTerrain.getId(), i, 0);
-            block.blockPos = blockPos;
-            block.blockState = states.get(i);
-            block.biome = tossedTerrain.level().getBiome(blockPos);
-            block.cardinalLighting = tossedTerrain.level().dimensionType().cardinalLightType().get();
-            block.lightEngine = tossedTerrain.level().getLightEngine();
-            state.blocks.add(block);
-        }
+        MovingBlockRenderState block = new MovingBlockRenderState();
+        // rotation gets weird as it moves as the seed will keep changing, this sets a static one
+        block.randomSeedPos = new BlockPos(tossedTerrain.getId(), 0, 0);
+        block.blockPos = blockPos;
+        block.blockState = blockState;
+        block.biome = tossedTerrain.level().getBiome(blockPos);
+        block.cardinalLighting = tossedTerrain.level().dimensionType().cardinalLightType().get();
+        block.lightEngine = tossedTerrain.level().getLightEngine();
+
+        state.block = block;
     }
 
     @Override
     public void submit(TossedTerrainRenderState state, @NonNull PoseStack poseStack, @NonNull SubmitNodeCollector collector, @NonNull CameraRenderState camera) {
-        // data hasnt been synced yet if this is true
-        if (state.blocks.size() != YetiTossShape.OFFSETS.size()) {
-            return;
-        }
-
         poseStack.pushPose();
 
-        poseStack.translate(0, PIVOT_Y, 0);
-
+        poseStack.translate(0.0, PIVOT, 0.0);
         float angle = state.ageInTicks * RADIANS_PER_TICK;
         poseStack.mulPose(new Quaternionf().rotationAxis(angle, state.dirZ, 0, -state.dirX));
-
-        poseStack.translate(0, -PIVOT_Y, 0);
-
-        for (int i = 0; i < YetiTossShape.OFFSETS.size(); i++) {
-            BlockPos offset = YetiTossShape.OFFSETS.get(i);
-
-            poseStack.pushPose();
-            poseStack.translate(offset.getX() - 0.5, offset.getY() + 2, offset.getZ() - 0.5);
-            collector.submitMovingBlock(poseStack, state.blocks.get(i));
-            poseStack.popPose();
-        }
+        poseStack.translate(-PIVOT, -PIVOT, -PIVOT);
+        collector.submitMovingBlock(poseStack, state.block);
 
         poseStack.popPose();
 

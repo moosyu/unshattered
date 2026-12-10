@@ -25,10 +25,8 @@ public class LivingIncomingDamageHandler {
                 return;
             }
 
-            AbilityContext context = new AbilityContext().add(AbilityContextKey.PLAYER, serverPlayer)
-                    .add(AbilityContextKey.DAMAGE_AMOUNT, (double) event.getAmount())
-                    .add(AbilityContextKey.DAMAGE_SOURCE, source);
-            try (AbilityScope scope = AbilityScope.open(serverPlayer, AbilityTriggerType.PLAYER_INCOMING_DAMAGE, context)) {
+            AbilityEvent abilityEvent = new AbilityEvent.TakeDamage(serverPlayer, event.getSource(), event.getAmount());
+            try (AbilityScope scope = AbilityScope.open(serverPlayer, AbilityTriggerType.PLAYER_INCOMING_DAMAGE, abilityEvent)) {
                 if (scope.results.get(AbilityResult.CANCEL_EVENT) || source.is(DamageTypeTags.IS_FALL) && (int) (event.getAmount() + 3) < 7) {
                     event.setCanceled(true);
                     scope.close();
@@ -40,8 +38,8 @@ public class LivingIncomingDamageHandler {
                 event.setCanceled(true);
             }
 
-             if (source.getEntity() instanceof Player player && player.getAttributeValue(UnshatteredAttributeValue.FINAL_DAMAGE_MODIFIER.holder) == 0.0d) {
-                player.sendSystemMessage(Component.translatable("combat.messages.unshattered.failed").withColor(UnshatteredUtils.RED));
+             if (source.getEntity() instanceof ServerPlayer player && player.getAttributeValue(UnshatteredAttributeValue.FINAL_DAMAGE_MODIFIER.holder) == 0.0d) {
+                player.sendSystemMessage(Component.translatable("combat.messages.unshattered.failed").withColor(UnshatteredUtils.RED), true);
             }
         }
     }

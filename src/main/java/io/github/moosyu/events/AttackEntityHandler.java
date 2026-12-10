@@ -1,7 +1,7 @@
 package io.github.moosyu.events;
 
 import io.github.moosyu.attributes.UnshatteredAttributeValue;
-import io.github.moosyu.damage.FerocityHit;
+import io.github.moosyu.player.damage.FerocityHit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -11,7 +11,7 @@ import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import static io.github.moosyu.Unshattered.MODID;
-import static io.github.moosyu.damage.DamageUtils.*;
+import static io.github.moosyu.player.damage.DamageUtils.*;
 
 @EventBusSubscriber(modid = MODID)
 public class AttackEntityHandler {
@@ -34,7 +34,8 @@ public class AttackEntityHandler {
                 true,
                 player.getItemInHand(InteractionHand.MAIN_HAND),
                 true,
-                false
+                false,
+                true
         );
     }
 

@@ -226,6 +226,11 @@ public class UnshatteredCreativeTabs {
                             output.accept(ENCHANTED_SNOW_BLOCK);
                             output.accept(NORTH_STAR);
                             output.accept(HILT_OF_TRUE_ICE);
+                            output.accept(ENCHANTED_GLOWSTONE);
+                            output.accept(ENCHANTED_GLOWSTONE_BLOCK);
+                            output.accept(ENCHANTED_COPPER_INGOT);
+                            output.accept(ENCHANTED_COPPER_BLOCK);
+                            output.accept(SAND_CAKED_BONE);
                         }).build()
         );
 
@@ -251,6 +256,11 @@ public class UnshatteredCreativeTabs {
                             output.accept(MINER_BOOTS);
                             output.accept(KRAMPUS_HELMET);
                             output.accept(SNOWMAN_MASK);
+                            output.accept(WITCH_HAT);
+                            output.accept(SNOWSUIT_HELMET);
+                            output.accept(SNOWSUIT_CHESTPLATE);
+                            output.accept(SNOWSUIT_LEGGINGS);
+                            output.accept(SNOWSUIT_BOOTS);
                         }).build()
         );
 
@@ -344,6 +354,7 @@ public class UnshatteredCreativeTabs {
                             output.accept(BLUE_PRESENT_SNOW_GLOBE);
                             output.accept(PURPLE_PRESENT_SNOW_GLOBE);
                             output.accept(GOLDEN_PRESENT_SNOW_GLOBE);
+                            output.accept(OASIS_TALISMAN);
                         }).build()
         );
 

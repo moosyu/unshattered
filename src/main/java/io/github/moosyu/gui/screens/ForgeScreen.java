@@ -18,6 +18,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.Holder;
@@ -446,7 +447,7 @@ public class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
 
         @Override
         public void onClick(@NonNull MouseButtonEvent event, boolean doubleClick) {
-            Player player = minecraft.player;
+            LocalPlayer player = minecraft.player;
 
             if (player == null || awaitingForgeSync) {
                 return;
@@ -459,7 +460,7 @@ public class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
                 syncBaseline = player.getData(UnshatteredAttachments.PLAYER_FORGE_SLOTS.get());
                 syncWaitTicks = 0;
             } else {
-                player.sendSystemMessage(Component.translatable("screen.unshattered.forge.forge_failed").withColor(UnshatteredUtils.RED));
+                player.sendOverlayMessage(Component.translatable("screen.unshattered.forge.forge_failed").withColor(UnshatteredUtils.RED));
             }
         }
     }

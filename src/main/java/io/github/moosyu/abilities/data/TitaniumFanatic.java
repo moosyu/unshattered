@@ -1,8 +1,7 @@
 package io.github.moosyu.abilities.data;
 
 import io.github.moosyu.abilities.Ability;
-import io.github.moosyu.abilities.AbilityContext;
-import io.github.moosyu.abilities.AbilityContextKey;
+import io.github.moosyu.abilities.AbilityCall;
 import io.github.moosyu.abilities.AbilityTriggerType;
 import io.github.moosyu.attributes.UnshatteredAttributeValue;
 import io.github.moosyu.blocks.UnshatteredBlocks;
@@ -13,10 +12,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.List;
-import java.util.Optional;
 
 public class TitaniumFanatic extends Ability {
     private final int fortuneBoost;
+    private List<UnshatteredUtils.AttributeGroup> bonuses;
 
     public TitaniumFanatic(int fortuneBoost) {
         super(new ItemAbility(), AbilityTriggerType.ONGOING);
@@ -25,15 +24,24 @@ public class TitaniumFanatic extends Ability {
     }
 
     @Override
-    public boolean conditionsMet(AbilityContext context) {
-        Optional<Player> optionalPlayer = context.get(AbilityContextKey.PLAYER);
-        return optionalPlayer.map(player ->
-                player.getData(UnshatteredAttachments.PLAYER_ABILITIES.get()).getLookedAtState(player) == UnshatteredBlocks.BREAKABLE_TITANIUM_BLOCK.get().defaultBlockState()
-        ).orElse(false);
+    public boolean conditionsMet(AbilityCall call) {
+        Player player = call.player();
+
+        return player.getData(UnshatteredAttachments.PLAYER_ABILITIES.get())
+                .getLookedAtState(player)
+                .is(UnshatteredBlocks.BREAKABLE_TITANIUM_BLOCK.get());
     }
 
     @Override
-    public List<UnshatteredUtils.AttributeGroup> attributeBonuses(AbilityContext context) {
-        return List.of(new UnshatteredUtils.AttributeGroup(UnshatteredAttributeValue.MINING_FORTUNE.holder, new AttributeModifier(id(), fortuneBoost, AttributeModifier.Operation.ADD_VALUE)));
+    public List<UnshatteredUtils.AttributeGroup> attributeBonuses(AbilityCall call) {
+        if (bonuses == null) {
+            bonuses = List.of(new UnshatteredUtils.AttributeGroup(UnshatteredAttributeValue.MINING_FORTUNE.holder, new AttributeModifier(id(), fortuneBoost, AttributeModifier.Operation.ADD_VALUE)));
+        }
+        return bonuses;
+    }
+
+    @Override
+    public BonusDisplay bonusDisplay() {
+        return BonusDisplay.CONDITIONAL;
     }
 }

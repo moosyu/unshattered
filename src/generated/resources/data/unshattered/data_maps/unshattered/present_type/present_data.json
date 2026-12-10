@@ -46,6 +46,50 @@
         "drop_data": {
           "type": "item",
           "item_range": {
+            "item": "unshattered:snowsuit_helmet",
+            "max_amount": 1,
+            "min_amount": 1
+          }
+        },
+        "weight": 4
+      },
+      {
+        "drop_data": {
+          "type": "item",
+          "item_range": {
+            "item": "unshattered:snowsuit_chestplate",
+            "max_amount": 1,
+            "min_amount": 1
+          }
+        },
+        "weight": 6
+      },
+      {
+        "drop_data": {
+          "type": "item",
+          "item_range": {
+            "item": "unshattered:snowsuit_leggings",
+            "max_amount": 1,
+            "min_amount": 1
+          }
+        },
+        "weight": 6
+      },
+      {
+        "drop_data": {
+          "type": "item",
+          "item_range": {
+            "item": "unshattered:snowsuit_boots",
+            "max_amount": 1,
+            "min_amount": 1
+          }
+        },
+        "weight": 4
+      },
+      {
+        "drop_data": {
+          "type": "item",
+          "item_range": {
             "item": "unshattered:golden_present",
             "max_amount": 1,
             "min_amount": 1
@@ -279,6 +323,50 @@
           }
         },
         "weight": 70
+      },
+      {
+        "drop_data": {
+          "type": "item",
+          "item_range": {
+            "item": "unshattered:snowsuit_helmet",
+            "max_amount": 1,
+            "min_amount": 1
+          }
+        },
+        "weight": 25
+      },
+      {
+        "drop_data": {
+          "type": "item",
+          "item_range": {
+            "item": "unshattered:snowsuit_chestplate",
+            "max_amount": 1,
+            "min_amount": 1
+          }
+        },
+        "weight": 25
+      },
+      {
+        "drop_data": {
+          "type": "item",
+          "item_range": {
+            "item": "unshattered:snowsuit_leggings",
+            "max_amount": 1,
+            "min_amount": 1
+          }
+        },
+        "weight": 25
+      },
+      {
+        "drop_data": {
+          "type": "item",
+          "item_range": {
+            "item": "unshattered:snowsuit_boots",
+            "max_amount": 1,
+            "min_amount": 1
+          }
+        },
+        "weight": 25
       },
       {
         "drop_data": {
@@ -523,6 +611,50 @@
           }
         },
         "weight": 4
+      },
+      {
+        "drop_data": {
+          "type": "item",
+          "item_range": {
+            "item": "unshattered:snowsuit_helmet",
+            "max_amount": 1,
+            "min_amount": 1
+          }
+        },
+        "weight": 2
+      },
+      {
+        "drop_data": {
+          "type": "item",
+          "item_range": {
+            "item": "unshattered:snowsuit_chestplate",
+            "max_amount": 1,
+            "min_amount": 1
+          }
+        },
+        "weight": 2
+      },
+      {
+        "drop_data": {
+          "type": "item",
+          "item_range": {
+            "item": "unshattered:snowsuit_leggings",
+            "max_amount": 1,
+            "min_amount": 1
+          }
+        },
+        "weight": 2
+      },
+      {
+        "drop_data": {
+          "type": "item",
+          "item_range": {
+            "item": "unshattered:snowsuit_boots",
+            "max_amount": 1,
+            "min_amount": 1
+          }
+        },
+        "weight": 2
       },
       {
         "drop_data": {

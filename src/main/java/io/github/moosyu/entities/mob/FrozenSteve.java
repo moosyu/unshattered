@@ -50,8 +50,7 @@ public class FrozenSteve extends Monster {
     public boolean doHurtTarget(@NonNull ServerLevel level, @NonNull Entity target) {
         if (super.doHurtTarget(level, target)) {
             if (target instanceof ServerPlayer serverPlayer) {
-                float currentTemperature = serverPlayer.getData(UnshatteredAttachments.PLAYER_TEMPERATURE.get());
-                serverPlayer.setData(UnshatteredAttachments.PLAYER_TEMPERATURE.get(), currentTemperature - 0.5f);
+                UnshatteredUtils.updateTemperature(serverPlayer, -0.5f);
             }
 
             return true;

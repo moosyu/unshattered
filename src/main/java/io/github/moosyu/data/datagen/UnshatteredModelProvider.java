@@ -439,6 +439,17 @@ public class UnshatteredModelProvider extends ModelProvider {
         itemModels.generateFlatItem(UnshatteredItems.FROSTY_ARM.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(UnshatteredItems.HILT_OF_TRUE_ICE.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
         itemModels.generateFlatItem(UnshatteredItems.YETI_SWORD.get(), ModelTemplates.FLAT_HANDHELD_ITEM);
+        itemModels.generateFlatItem(UnshatteredItems.ENCHANTED_GLOWSTONE.get(), Items.GLOWSTONE_DUST, ModelTemplates.FLAT_ITEM);
+        copyCubeBlockItemModel(itemModels, blockModels, UnshatteredItems.ENCHANTED_GLOWSTONE_BLOCK.get(), Blocks.GLOWSTONE);
+        itemModels.generateFlatItem(UnshatteredItems.WITCH_HAT.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(UnshatteredItems.ENCHANTED_COPPER_INGOT.get(), Items.COPPER_INGOT, ModelTemplates.FLAT_ITEM);
+        copyCubeBlockItemModel(itemModels, blockModels, UnshatteredItems.ENCHANTED_COPPER_BLOCK.get(), Blocks.COPPER_BLOCK);
+        itemModels.generateFlatItem(UnshatteredItems.SAND_CAKED_BONE.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(UnshatteredItems.OASIS_TALISMAN.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(UnshatteredItems.SNOWSUIT_HELMET.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(UnshatteredItems.SNOWSUIT_CHESTPLATE.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(UnshatteredItems.SNOWSUIT_LEGGINGS.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(UnshatteredItems.SNOWSUIT_BOOTS.get(), ModelTemplates.FLAT_ITEM);
     }
 
     private void createFishingRod(ItemModelGenerators itemModels, Item fishingRod, Item textureDonor) {

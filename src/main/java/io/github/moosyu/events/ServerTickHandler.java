@@ -1,7 +1,7 @@
 package io.github.moosyu.events;
 
 import io.github.moosyu.data.regen.RegenSavedData;
-import io.github.moosyu.spawning.SpawnManager;
+import io.github.moosyu.player.fishing.handlers.ItemFishedHandler;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Mth;
@@ -17,7 +17,7 @@ import java.util.Iterator;
 import java.util.Map;
 
 import static io.github.moosyu.Unshattered.MODID;
-import static io.github.moosyu.events.ItemFishedHandler.ACTIVE_LAUNCHES;
+import static io.github.moosyu.player.fishing.handlers.ItemFishedHandler.ACTIVE_LAUNCHES;
 
 @EventBusSubscriber(modid = MODID)
 public class ServerTickHandler {

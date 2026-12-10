@@ -46,7 +46,9 @@ public enum UnshatteredAttributeValue {
     /**
      * used only for tracking mob health, shouldnt be used for things relating to the player's health such as items providing max health
      */
-    CURRENT_HEALTH("current_health", 20.0, 0.0, 2147483647.0);
+    CURRENT_HEALTH("current_health", 20.0, 0.0, 2147483647.0),
+    COLD_RESISTANCE("cold_resistance", "❄", 0, 0, 100, UnshatteredUtils.CYAN, true, false, true),
+    HEAT_RESISTANCE("heat_resistance", "♨", 0, 0, 100, UnshatteredUtils.RED, true, false, true);
 
     public final String id;
     public final String symbol;

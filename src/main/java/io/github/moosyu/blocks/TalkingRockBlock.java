@@ -1,11 +1,10 @@
 package io.github.moosyu.blocks;
 
 import com.mojang.serialization.MapCodec;
-import io.github.moosyu.data.dialogue.*;
+import io.github.moosyu.dialogue.data.DialogueInteractable;
 import io.github.moosyu.util.UnshatteredUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;

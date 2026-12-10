@@ -2,7 +2,7 @@ package io.github.moosyu.data.regen;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.github.moosyu.events.DataPackRegistryHandler;
+import io.github.moosyu.data.handlers.DataPackRegistryHandler;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;

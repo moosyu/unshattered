@@ -13,17 +13,19 @@ public class WoolenBarrier extends Ability {
     }
 
     @Override
-    public boolean conditionsMet(AbilityContext context) {
+    public boolean conditionsMet(AbilityCall call) {
         // 2%
-        return context.get(AbilityContextKey.PLAYER).map(player -> player.getRandom().nextInt(50) == 0).orElse(false);
+        return call.player().getRandom().nextInt(50) == 0;
     }
 
     @Override
-    public void onTrigger(AbilityContext context) {
-        context.getServerPlayer().ifPresent(player -> PacketDistributor.sendToPlayer(player,
-                new ClientsidePlayerSoundEffectPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.WOOL_PLACE),
-                        1.4f
-                )
-        ));
+    public void onTrigger(AbilityCall call) {
+        if (call.event() instanceof AbilityEvent.TakeDamage event) {
+            PacketDistributor.sendToPlayer(event.player(),
+                    new ClientsidePlayerSoundEffectPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.WOOL_PLACE),
+                            1.4f
+                    )
+            );
+        }
     }
 }

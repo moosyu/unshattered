@@ -1,6 +1,6 @@
 package io.github.moosyu.packets;
 
-import io.github.moosyu.damage.DamageType;
+import io.github.moosyu.player.damage.DamageType;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;

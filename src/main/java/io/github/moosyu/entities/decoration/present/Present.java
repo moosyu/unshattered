@@ -97,10 +97,10 @@ public class Present extends Entity {
 
                 if (owner != null && presentType != null) {
                     if (level().getEntity(owner.getUUID()) instanceof ServerPlayer player) {
-                        AbilityContext context = new AbilityContext().add(AbilityContextKey.PLAYER, player).add(AbilityContextKey.PRESENT_TYPE, presentType);
+                        AbilityEvent event = new AbilityEvent.Present(player, presentType);
 
                         List<WeightedDropData> presentData = PresentTypes.REGISTRY.wrapAsHolder(presentType).getData(UnshatteredDataMaps.PRESENT_DATA);
-                        AbilityResults abilityResults = AbilityScope.fire(player, AbilityTriggerType.PLAYER_FINISH_OPENING_PRESENT, context);
+                        AbilityResults abilityResults = AbilityScope.fire(player, AbilityTriggerType.PLAYER_FINISH_OPENING_PRESENT, event);
 
                         if (presentData != null && !presentData.isEmpty() && !abilityResults.get(AbilityResult.CANCEL_EVENT)) {
                             int totalWeight = 0;

@@ -16,9 +16,9 @@ public abstract class ProjectileWeaponItemMixin {
     @Inject(method = "useAmmo", at = @At("HEAD"), cancellable = true)
     private static void useAmmo(ItemStack weapon, ItemStack projectile, LivingEntity holder, boolean forceInfinite, CallbackInfoReturnable<ItemStack> cir) {
         if (holder instanceof ServerPlayer serverPlayer) {
-            AbilityContext context = new AbilityContext().add(AbilityContextKey.PLAYER, serverPlayer);
+            AbilityEvent useAmmo = new AbilityEvent.UseAmmo(serverPlayer, weapon, projectile);
 
-            try (AbilityScope scope = AbilityScope.open(serverPlayer, AbilityTriggerType.PLAYER_USE_PROJECTILE_WEAPON_AMMO, context)) {
+            try (AbilityScope scope = AbilityScope.open(serverPlayer, AbilityTriggerType.PLAYER_USE_PROJECTILE_WEAPON_AMMO, useAmmo)) {
                 if (scope.results.get(AbilityResult.CANCEL_EVENT)) {
                     scope.close();
                     cir.setReturnValue(projectile.copyWithCount(1));

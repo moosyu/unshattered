@@ -12,8 +12,7 @@ import java.util.List;
 public class DrillEngineBonus extends Ability {
     private final float miningFortune;
     private final float miningSpeed;
-    private Identifier miningSpeedIdentifier;
-    private Identifier miningFortuneIdentifier;
+    private List<UnshatteredUtils.AttributeGroup> bonuses;
 
     public DrillEngineBonus(float miningSpeed, float miningFortune) {
         super(new ItemAbility(), AbilityTriggerType.ONGOING);
@@ -21,26 +20,20 @@ public class DrillEngineBonus extends Ability {
         this.miningFortune = miningFortune;
     }
 
-    private Identifier getSpeedIdentifier() {
-        if (miningSpeedIdentifier == null) {
-            miningSpeedIdentifier = UnshatteredUtils.getUnshatteredIdentifier(id().getPath() + "_mining_speed");
-        }
-
-        return miningSpeedIdentifier;
-    }
-
-    private Identifier getFortuneIdentifier() {
-        if (miningFortuneIdentifier == null) {
-            miningFortuneIdentifier = UnshatteredUtils.getUnshatteredIdentifier(id().getPath() + "_mining_fortune");
-        }
-
-        return miningFortuneIdentifier;
+    private Identifier suffixed(String suffix) {
+        return UnshatteredUtils.getUnshatteredIdentifier(id().getPath() + suffix);
     }
 
     @Override
-    public List<UnshatteredUtils.AttributeGroup> attributeBonuses(AbilityContext context) {
-        return List.of(new UnshatteredUtils.AttributeGroup(UnshatteredAttributeValue.MINING_SPEED.holder, new AttributeModifier(getSpeedIdentifier(), miningSpeed, AttributeModifier.Operation.ADD_VALUE)),
-                new UnshatteredUtils.AttributeGroup(UnshatteredAttributeValue.MINING_FORTUNE.holder, new AttributeModifier(getFortuneIdentifier(), miningFortune, AttributeModifier.Operation.ADD_VALUE))
-        );
+    public List<UnshatteredUtils.AttributeGroup> attributeBonuses(AbilityCall call) {
+        if (bonuses == null) {
+            bonuses = List.of(
+                    new UnshatteredUtils.AttributeGroup(UnshatteredAttributeValue.MINING_SPEED.holder,
+                            new AttributeModifier(suffixed("_mining_speed"), miningSpeed, AttributeModifier.Operation.ADD_VALUE)),
+                    new UnshatteredUtils.AttributeGroup(UnshatteredAttributeValue.MINING_FORTUNE.holder,
+                            new AttributeModifier(suffixed("_mining_fortune"), miningFortune, AttributeModifier.Operation.ADD_VALUE))
+            );
+        }
+        return bonuses;
     }
 }

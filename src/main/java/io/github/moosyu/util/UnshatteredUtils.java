@@ -1,6 +1,10 @@
 package io.github.moosyu.util;
 
 import io.github.moosyu.Unshattered;
+import io.github.moosyu.abilities.AbilityEvent;
+import io.github.moosyu.abilities.AbilityResult;
+import io.github.moosyu.abilities.AbilityScope;
+import io.github.moosyu.abilities.AbilityTriggerType;
 import io.github.moosyu.attributes.UnshatteredAttributeValue;
 import io.github.moosyu.data.ItemCount;
 import io.github.moosyu.data.UnshatteredDataMaps;
@@ -11,11 +15,12 @@ import io.github.moosyu.data.components.ItemCharges;
 import io.github.moosyu.data.components.UnshatteredDataComponents;
 import io.github.moosyu.data.drops.BlockBreakData;
 import io.github.moosyu.data.drops.DropData;
-import io.github.moosyu.data.fishing.FishingCondition;
-import io.github.moosyu.data.fishing.FishingEntry;
-import io.github.moosyu.data.fishing.FishingWeightEntry;
+import io.github.moosyu.player.fishing.FishingCondition;
+import io.github.moosyu.player.fishing.FishingEntry;
+import io.github.moosyu.player.fishing.FishingWeightEntry;
 import io.github.moosyu.data.recipes.ForgeRecipe;
 import io.github.moosyu.data.recipes.ForgeRecipeInput;
+import io.github.moosyu.entities.UnshatteredEntities;
 import io.github.moosyu.items.ItemType;
 import io.github.moosyu.items.SackItem;
 import io.github.moosyu.items.UnshatteredRarity;
@@ -29,10 +34,12 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.*;
@@ -43,10 +50,14 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.text.DecimalFormat;
 import java.util.*;
@@ -57,7 +68,7 @@ import java.util.stream.Collectors;
 
 import static io.github.moosyu.Unshattered.MODID;
 
-// generic utilities i use in multiple places
+// generic utilities n just random stuff i use in multiple places
 public final class UnshatteredUtils {
     public record AttributeGroup(Holder<Attribute> attributeHolder, AttributeModifier modifier) {}
 
@@ -79,6 +90,12 @@ public final class UnshatteredUtils {
     public static final int MAGENTA = 0xFFFF55FF;
     public static final int YELLOW = 0xFFFFDE2F;
     public static final int WHITE = 0xFFFFFFFF;
+
+    // usual gravity constant for stuff
+    public static final double GRAVITY = 0.05;
+
+    // for checking when the vector is "practically" 0 but not really
+    public static final double VECTOR_ZERO_SIZE = 1.0E-6;
 
     public static final Item[] WOOL_TYPES = {
             Items.WHITE_WOOL,
@@ -252,7 +269,7 @@ public final class UnshatteredUtils {
     // misc
 
     /**
-     * helper to get opacity in a more comfortable way. taken from <a href="https://stackoverflow.com/a/28483738">stack overflow</a>.
+     * helper to get opacity in a more comfortable way. taken from <a href="https://stackoverflow.com/a/28483738">itemStack overflow</a>.
      * @param color hex colour without opacity set
      * @param opacity opacity, (1.0f is 100% opacity and 0.0f is 0%)
      * @return the hex colour with its opacity modified accordingly
@@ -381,12 +398,13 @@ public final class UnshatteredUtils {
      * @param manaCost the mana requirement to do whatever
      * @return true if the player passes false if they dont + text saying the player doesn't meet the requirement
      */
-    public static boolean passesManaCheck(Player player, int manaCost) {
+    public static boolean passesManaCheck(ServerPlayer player, int manaCost) {
         double playerManaAmount = player.getData(UnshatteredAttachments.PLAYER_STATE.get()).getStatValue(PlayerStateAttachment.Stat.MANA);
         if (playerManaAmount < manaCost) {
-            player.sendSystemMessage(Component.literal("You don't have enough mana to use this " + "(" + ((int) (playerManaAmount)) + "/" + manaCost + ").").withColor(RED));
+            player.sendSystemMessage(Component.literal("You don't have enough mana to use this " + "(" + ((int) (playerManaAmount)) + "/" + manaCost + ").").withColor(RED), true);
             return false;
         }
+
         return true;
     }
 
@@ -602,5 +620,36 @@ public final class UnshatteredUtils {
                 .add(UnshatteredAttributeValue.MAX_HEALTH.holder, health)
                 .add(UnshatteredAttributeValue.CURRENT_HEALTH.holder, health)
                 .add(UnshatteredAttributeValue.DAMAGE.holder, damage);
+    }
+
+    public static <T extends LivingEntity> List<T> getEntitiesInCollision(ServerLevel serverLevel, Class<T> entityClass, double inflation, Vec3 position) {
+        return serverLevel.getEntitiesOfClass(entityClass, UnshatteredEntities.YETI_TOSSED_TERRAIN_GROUP.get()
+                .getDimensions()
+                .makeBoundingBox(position).inflate(inflation)
+        );
+    }
+
+    /**
+     * @return the closest valid y position with a block to the position value or null if there were no valid positions
+     */
+    public static @Nullable Vec3 snapToGround(Level level, Entity context, Vec3 position, int snapSearchDistance) {
+        // one block up which should hopefully make sure it doesn't start inside a block
+        Vec3 startingPosition = position.add(0, 1, 0);
+        BlockHitResult hit = level.clip(new ClipContext(startingPosition, startingPosition.add(0, -snapSearchDistance, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, context));
+
+        return hit.getType() == HitResult.Type.MISS ? null : hit.getLocation();
+    }
+
+    public static void updateTemperature(ServerPlayer player, float amount) {
+        float currentTemperature = player.getData(UnshatteredAttachments.PLAYER_TEMPERATURE.get());
+        float newTemperature = currentTemperature + amount;
+
+        try (AbilityScope scope = AbilityScope.open(player, AbilityTriggerType.PLAYER_CHANGE_TEMPERATURE, new AbilityEvent.ChangeTemperature(player, currentTemperature, newTemperature))) {
+            if (scope.results.get(AbilityResult.CANCEL_EVENT)) {
+                return;
+            }
+
+            player.setData(UnshatteredAttachments.PLAYER_TEMPERATURE.get(), newTemperature);
+        }
     }
 }

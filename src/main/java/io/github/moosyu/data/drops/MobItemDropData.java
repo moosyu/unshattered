@@ -37,11 +37,12 @@ public record MobItemDropData(DropData dropData, boolean combatFortuneBoosted) {
         this(new DropData(new ExperienceReward(PlayerSkillsAttachment.Skill.COMBAT, experience), 1.0f), false);
     }
 
+
     public MobItemDropData(int coins) {
         this(new DropData(new CoinReward(coins, coins), 1.0f), false);
     }
 
-    public MobItemDropData(PlayerSkillsAttachment.Skill skill, float experience) {
+    public MobItemDropData(float experience, PlayerSkillsAttachment.Skill skill) {
         this(new DropData(new ExperienceReward(skill, experience), 1.0f), false);
     }
 

@@ -1,6 +1,7 @@
 package io.github.moosyu.entities.projectile;
 
-import io.github.moosyu.damage.DamageUtils;
+import io.github.moosyu.player.damage.DamageUtils;
+import io.github.moosyu.util.UnshatteredUtils;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
@@ -95,11 +96,11 @@ public class HomingBee extends Projectile {
         Vec3 current = getDeltaMovement();
         Vec3 direction;
 
-        if (current.lengthSqr() < 1.0E-6) {
+        if (current.lengthSqr() < UnshatteredUtils.VECTOR_ZERO_SIZE) {
             direction = desired;
         } else {
             Vec3 blended = current.normalize().lerp(desired, 0.6d);
-            direction = blended.lengthSqr() < 1.0E-6 ? desired : blended.normalize();
+            direction = blended.lengthSqr() < UnshatteredUtils.VECTOR_ZERO_SIZE ? desired : blended.normalize();
         }
 
         // disable wobble as it gets closer so it doesnt get weird and miss a hitbox it should hit
@@ -111,7 +112,7 @@ public class HomingBee extends Projectile {
     @Override
     protected void updateRotation() {
         Vec3 movement = getDeltaMovement();
-        if (movement.lengthSqr() < 1.0E-7) {
+        if (movement.lengthSqr() < UnshatteredUtils.VECTOR_ZERO_SIZE) {
             return;
         }
 
@@ -126,8 +127,9 @@ public class HomingBee extends Projectile {
 
     private void hitEntity(LivingEntity victim) {
         if (player != null) {
-            DamageUtils.playerDealDamage(player, victim, damage, false, ItemStack.EMPTY, true, true);
+            DamageUtils.playerDealDamage(player, victim, damage, false, ItemStack.EMPTY, true, true, true);
         }
+
         burst();
     }
 

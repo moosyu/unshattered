@@ -1,11 +1,8 @@
 package io.github.moosyu.data.regions;
 
-import io.github.moosyu.events.DataPackRegistryHandler;
+import io.github.moosyu.data.handlers.DataPackRegistryHandler;
 import io.github.moosyu.util.UnshatteredUtils;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-
-import static io.github.moosyu.Unshattered.MODID;
 
 public final class UnshatteredRegions {
     // used to define world size

@@ -18,7 +18,7 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.Set;
 
-// currently if you have two different items that are exactly the same (same stack size and everything) the tooltip wont reload as ItemStack.matches will return true
+// currently if you have two different items that are exactly the same (same itemStack size and everything) the tooltip wont reload as ItemStack.matches will return true
 // perhaps ill fix this but what are the odds this becomes a problem or anyone actually cares
 public class SelectedItemLayer implements GuiLayer {
     private long displayUntilTick = 0;

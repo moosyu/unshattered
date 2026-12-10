@@ -6,6 +6,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import org.jspecify.annotations.NonNull;
 
@@ -20,6 +21,7 @@ public class UnshatteredBlockTagsProvider extends BlockTagsProvider {
     }
 
     public static final TagKey<Block> MITHRIL_BLOCKS = BlockTags.create(UnshatteredUtils.getUnshatteredIdentifier("mithril_blocks"));
+    public static final TagKey<Block> FOLIAGE = BlockTags.create(UnshatteredUtils.getUnshatteredIdentifier("foliage"));
 
     @Override
     protected void addTags(HolderLookup.@NonNull Provider provider) {
@@ -55,5 +57,11 @@ public class UnshatteredBlockTagsProvider extends BlockTagsProvider {
         tag(MITHRIL_BLOCKS).add(BREAKABLE_COBBLED_MITHRIL_BLOCK.get());
         tag(MITHRIL_BLOCKS).add(BREAKABLE_SOFT_MITHRIL_BLOCK.get());
         tag(MITHRIL_BLOCKS).add(BREAKABLE_HARD_MITHRIL_BLOCK.get());
+
+        tag(FOLIAGE).addTag(BlockTags.LEAVES)
+                .add(Blocks.PALE_MOSS_CARPET)
+                .add(Blocks.MOSS_CARPET)
+                .add(Blocks.VINE)
+                .add(Blocks.LEAF_LITTER);
     }
 }

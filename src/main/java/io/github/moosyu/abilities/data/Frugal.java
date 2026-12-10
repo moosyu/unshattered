@@ -9,7 +9,7 @@ public class Frugal extends Ability {
     }
 
     @Override
-    public boolean conditionsMet(AbilityContext context) {
-        return context.get(AbilityContextKey.PLAYER).map(player -> player.getRandom().nextInt(0, 3) == 0).orElse(false);
+    public boolean conditionsMet(AbilityCall call) {
+        return call.player().getRandom().nextInt(0, 3) == 0;
     }
 }

@@ -13,13 +13,13 @@ public abstract class ActiveAbility extends Ability {
         super(data, null);
     }
 
-    protected boolean canActivate(AbilityContext context) {
+    protected boolean canActivate(AbilityCall call) {
         return true;
     }
 
-    protected abstract void onActivate(AbilityContext context, boolean refreshing);
+    protected abstract void onActivate(AbilityCall call, boolean refreshing);
 
-    protected long effectDuration(AbilityContext context) {
+    protected long effectDuration(AbilityCall call) {
         return data.duration();
     }
 
@@ -28,27 +28,24 @@ public abstract class ActiveAbility extends Ability {
     }
 
     public final boolean tryActivate(ServerPlayer player, ItemStack itemStack) {
-        if (player.getCooldowns().isOnCooldown(itemStack)
-                || !UnshatteredUtils.passesManaCheck(player, data.manaCost())
+        if (player.getCooldowns().isOnCooldown(itemStack) || !UnshatteredUtils.passesManaCheck(player, data.manaCost())
         ) {
             return false;
         }
 
-        AbilityContext context = new AbilityContext()
-                .add(AbilityContextKey.PLAYER, player)
-                .add(AbilityContextKey.ITEM_STACK, itemStack);
-        if (!canActivate(context)) {
+        AbilityCall call = new AbilityCall(new AbilityEvent.ItemUse(player, itemStack), itemStack);
+        if (!canActivate(call)) {
             return false;
         }
 
         PlayerAbilityEffectsAttachment effects = player.getData(UnshatteredAttachments.PLAYER_ABILITIES.get());
         boolean refreshing = effects.activeEffects.containsKey(id());
 
-        onActivate(context, refreshing);
+        onActivate(call, refreshing);
 
-        long duration = effectDuration(context);
+        long duration = effectDuration(call);
         if (duration > 0 && canStartEffect(refreshing)) {
-            effects.addActiveEffect(this, duration, player.level());
+            effects.addActiveEffect(this, duration, player.level(), call);
         }
 
         if (!player.isCreative()) {

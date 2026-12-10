@@ -4,7 +4,7 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.moosyu.Unshattered;
-import io.github.moosyu.events.DataPackRegistryHandler;
+import io.github.moosyu.data.handlers.DataPackRegistryHandler;
 import io.github.moosyu.packets.BlockBreakSyncPacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;

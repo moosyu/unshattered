@@ -6,6 +6,8 @@ import io.github.moosyu.data.UnshatteredStatistics;
 import io.github.moosyu.data.recipes.UnshatteredRecipes;
 import io.github.moosyu.entities.UnshatteredEntityDataSerializers;
 import io.github.moosyu.entities.decoration.present.PresentTypes;
+import io.github.moosyu.particles.UnshatteredParticleTypes;
+import io.github.moosyu.player.damage.UnshatteredMobEffects;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -49,6 +51,8 @@ public class Unshattered {
         MENUS.register(modEventBus);
         UnshatteredStatistics.CUSTOM_STATS.register(modEventBus);
         UnshatteredEntityDataSerializers.ENTITY_DATA_SERIALIZERS.register(modEventBus);
+        UnshatteredMobEffects.MOB_EFFECTS.register(modEventBus);
+        UnshatteredParticleTypes.PARTICLE_TYPES.register(modEventBus);
 
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
     }

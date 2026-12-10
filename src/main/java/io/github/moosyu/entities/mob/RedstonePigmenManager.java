@@ -9,7 +9,6 @@ import org.jspecify.annotations.Nullable;
 
 import static io.github.moosyu.Unshattered.MODID;
 
-@EventBusSubscriber(modid = MODID)
 public class RedstonePigmenManager {
     @Nullable public static ResourceKey<Level> targetDimension;
     /**

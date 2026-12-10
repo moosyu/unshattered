@@ -162,4 +162,6 @@ public class UnshatteredAbilities {
     public static final DeferredHolder<Ability, EvilSnowman> EVIL_SNOWMAN = ABILITIES.register("evil_snowman", EvilSnowman::new);
 
     public static final DeferredHolder<Ability, TerrainToss> TERRAIN_TOSS = ABILITIES.register("terrain_toss", TerrainToss::new);
+
+    public static final DeferredHolder<Ability, Refreshing> REFRESHING = ABILITIES.register("refreshing", Refreshing::new);
 }

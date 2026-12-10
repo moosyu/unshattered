@@ -3,30 +3,27 @@ package io.github.moosyu.abilities;
 import io.github.moosyu.Unshattered;
 import io.github.moosyu.data.attachments.PlayerAbilityEffectsAttachment;
 import io.github.moosyu.data.attachments.UnshatteredAttachments;
+import io.github.moosyu.util.UnshatteredUtils;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
 
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
 public final class AbilityScope implements AutoCloseable {
-    private record Triggered(Ability ability, @Nullable ItemStack source) {}
+    private record Triggered(Ability ability, AbilityCall call, List<UnshatteredUtils.AttributeGroup> bonuses) {}
 
-    private static final AbilityScope EMPTY = new AbilityScope(List.of(), null, new AbilityResults());
+    private static final AbilityScope EMPTY = new AbilityScope(List.of(), new AbilityResults());
 
     private final List<Triggered> triggeredAbilities;
-    private final @Nullable AbilityContext context;
     public final AbilityResults results;
     private boolean closed;
 
-    private AbilityScope(List<Triggered> triggeredAbilities, @Nullable AbilityContext context, AbilityResults results) {
+    private AbilityScope(List<Triggered> triggeredAbilities, AbilityResults results) {
         this.triggeredAbilities = triggeredAbilities;
-        this.context = context;
         this.results = results;
     }
 
-    public static AbilityScope open(ServerPlayer player, AbilityTriggerType type, AbilityContext context) {
+    public static AbilityScope open(ServerPlayer player, AbilityTriggerType type, AbilityEvent event) {
         PlayerAbilityEffectsAttachment attachment = player.getData(UnshatteredAttachments.PLAYER_ABILITIES.get());
 
         List<Ability> abilities = attachment.triggerTypeAbilities.getOrDefault(type, List.of());
@@ -35,15 +32,11 @@ public final class AbilityScope implements AutoCloseable {
         }
 
         List<Triggered> triggered = null;
-        AbilityResults results = new AbilityResults();
+        AbilityResults results = null;
 
         for (Ability ability : abilities) {
-            ItemStack source = attachment.abilityItemStacks.get(ability);
-            if (source != null) {
-                context.add(AbilityContextKey.ITEM_STACK, source);
-            }
-
-            if (!ability.conditionsMet(context)) {
+            AbilityCall call = new AbilityCall(event, attachment.abilityItemStacks.get(ability));
+            if (!ability.conditionsMet(call)) {
                 continue;
             }
 
@@ -52,41 +45,47 @@ public final class AbilityScope implements AutoCloseable {
                 results = new AbilityResults();
             }
 
-            triggered.add(new Triggered(ability, source));
-            ability.activate(context);
+            List<UnshatteredUtils.AttributeGroup> bonuses;
+            try {
+                bonuses = ability.attributeBonuses(call);
+            } catch (RuntimeException exception) {
+                new AbilityScope(triggered, results).close();
+                throw exception;
+            }
+
+            triggered.add(new Triggered(ability, call, bonuses));
+            try {
+                ability.activate(call, bonuses);
+            } catch (RuntimeException exception) {
+                new AbilityScope(triggered, results).close();
+                throw exception;
+            }
             results.merge(ability.abilityResults);
         }
 
-        if (triggered == null) {
-            return EMPTY;
-        }
-        return new AbilityScope(triggered, context, results);
+        return triggered == null ? EMPTY : new AbilityScope(triggered, results);
     }
 
     /**
      * for simple ability scopes that dont require separate starts and ends, both of them firing back to back
      */
-    public static AbilityResults fire(ServerPlayer player, AbilityTriggerType type, AbilityContext context) {
-        try (AbilityScope scope = open(player, type, context)) {
+    public static AbilityResults fire(ServerPlayer player, AbilityTriggerType type, AbilityEvent event) {
+        try (AbilityScope scope = open(player, type, event)) {
             return scope.results;
         }
     }
 
     @Override
     public void close() {
-        if (closed || context == null) {
+        if (closed) {
             return;
         }
 
         closed = true;
 
         for (Triggered triggered : triggeredAbilities) {
-            if (triggered.source() != null) {
-                context.add(AbilityContextKey.ITEM_STACK, triggered.source());
-            }
-
             try {
-                triggered.ability().deactivate(context);
+                triggered.ability().deactivate(triggered.call(), triggered.bonuses());
             } catch (RuntimeException exception) {
                 Unshattered.LOGGER.error("onFinish failed for {}", triggered.ability().id(), exception);
             }

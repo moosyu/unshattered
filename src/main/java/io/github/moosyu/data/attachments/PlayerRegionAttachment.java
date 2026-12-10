@@ -3,13 +3,11 @@ package io.github.moosyu.data.attachments;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.moosyu.data.regions.Region;
-import io.github.moosyu.events.DataPackRegistryHandler;
-import io.github.moosyu.util.UnshatteredCodecs;
+import io.github.moosyu.data.handlers.DataPackRegistryHandler;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
-import org.joml.Vector2i;
 
 /**
  *
