@@ -5,7 +5,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.moosyu.data.attachments.PlayerSkillsAttachment;
 
 import java.util.List;
-import java.util.Optional;
 
 public record BlockBreakData(PlayerSkillsAttachment.Skill skill, float expAmount, List<DropData> dropData) {
     public static Codec<BlockBreakData> CODEC = RecordCodecBuilder.create(instance ->

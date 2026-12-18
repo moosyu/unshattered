@@ -35,7 +35,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -70,33 +69,54 @@ public class BlockBreakHandler {
         if (level.isClientSide()) {
             Registry<RegenPaths.RegenPath> registry = level.registryAccess().lookupOrThrow(DataPackRegistryHandler.REGEN_PATH_REGISTRY_KEY);
             RegenClientCache.State cached = RegenClientCache.get(blockPos);
-            BlockState predictedBlockstate = null;
+            ResourceKey<RegenPaths.RegenPath> regenPathKey = null;
+            RegenPaths.RegenPath regenPath = null;
+            int currentIndex = -1;
 
             if (cached != null) {
-                RegenPaths.RegenPath regenPath = registry.getValue(cached.pathIdentifier());
-                if (regenPath != null) {
-                    int newIndex = cached.index() + regenPath.stagesIncremented();
-                    if (newIndex < regenPath.path().size()) {
-                        RegenClientCache.put(blockPos, cached.pathIdentifier(), newIndex);
-                        predictedBlockstate = regenPath.path().get(newIndex);
-                    }
+                RegenPaths.RegenPath cachedPath = registry.getValue(cached.pathIdentifier());
+
+                // the cache can go stale (e.g. the tree system restores blocks without sending a sync packet),
+                // so only trust it if it still points at the state we're actually looking at
+                if (cachedPath != null
+                        && cached.index() >= 0
+                        && cached.index() < cachedPath.path().size()
+                        && cachedPath.path().get(cached.index()).equals(blockState)) {
+                    regenPathKey = cached.pathIdentifier();
+                    regenPath = cachedPath;
+                    currentIndex = cached.index();
+                } else {
+                    RegenClientCache.remove(blockPos);
                 }
-            } else {
+            }
+
+            if (regenPath == null) {
                 Identifier regenIdentifier = RegenPaths.getRegenIdentifier(level.registryAccess(), blockState);
                 if (regenIdentifier != null) {
-                    ResourceKey<RegenPaths.RegenPath> regenPathResourceKey = ResourceKey.create(DataPackRegistryHandler.REGEN_PATH_REGISTRY_KEY, regenIdentifier);
-                    RegenPaths.RegenPath regenPath = registry.getValue(regenPathResourceKey);
-                    if (regenPath != null) {
-                        int index = regenPath.stagesIncremented();
-                        RegenClientCache.put(blockPos, regenPathResourceKey, index);
-                        predictedBlockstate = index < regenPath.path().size() ? regenPath.path().get(index) : null;
+                    ResourceKey<RegenPaths.RegenPath> lookedUpKey = ResourceKey.create(DataPackRegistryHandler.REGEN_PATH_REGISTRY_KEY, regenIdentifier);
+                    RegenPaths.RegenPath lookedUpPath = registry.getValue(lookedUpKey);
+                    if (lookedUpPath != null) {
+                        regenPathKey = lookedUpKey;
+                        regenPath = lookedUpPath;
+                        currentIndex = 0;
                     }
                 }
             }
 
+            BlockState predictedBlockstate = null;
+            if (regenPath != null) {
+                int newIndex = currentIndex + regenPath.stagesIncremented();
+                if (newIndex < regenPath.path().size()) {
+                    RegenClientCache.put(blockPos, regenPathKey, newIndex);
+                    predictedBlockstate = regenPath.path().get(newIndex);
+                }
+                // if the new index is past the end the server does not advance the block either, so leave it alone
+            }
 
             level.levelEvent(player, LevelEvent.PARTICLES_DESTROY_BLOCK, blockPos, Block.getId(blockState));
-            level.setBlockAndUpdate(blockPos, Objects.requireNonNullElseGet(predictedBlockstate, Blocks.BEDROCK::defaultBlockState));
+            // only show the predicted state when we actually know it, otherwise keep the current block visible
+            // until the server tells us what happened instead of flashing bedrock
+            level.setBlockAndUpdate(blockPos, predictedBlockstate != null ? predictedBlockstate : blockState);
             UnshatteredUtils.playClientsideSound(player, blockState.getSoundType(level, blockPos, player).getBreakSound(), SoundSource.BLOCKS, 1.5f);
             return;
         }
@@ -129,7 +149,7 @@ public class BlockBreakHandler {
                 }
 
                 ServerLevel serverLevel = (ServerLevel) level;
-                serverLevel.getDataStorage().computeIfAbsent(RegenSavedData.ID).destroyRegeneratingBlock(blockPos, serverLevel, player);
+                serverLevel.getDataStorage().computeIfAbsent(RegenSavedData.ID).breakRegeneratingBlock(blockPos, serverLevel, player);
             }
         } else if (blockBreakData.skill() == PlayerSkillsAttachment.Skill.FARMING) {
             UnshatteredUtils.addBlockBrokenResultToInventory(blockHolder, player, UnshatteredAttributeValue.FARMING_FORTUNE);
@@ -140,7 +160,7 @@ public class BlockBreakHandler {
             }
 
             ServerLevel serverLevel = (ServerLevel) level;
-            serverLevel.getDataStorage().computeIfAbsent(RegenSavedData.ID).destroyRegeneratingBlock(blockPos, serverLevel, player);
+            serverLevel.getDataStorage().computeIfAbsent(RegenSavedData.ID).breakRegeneratingBlock(blockPos, serverLevel, player);
 
             BlockPos blockAbovePos = blockPos.above();
             BlockState blockStateAbove = level.getBlockState(blockPos.above());

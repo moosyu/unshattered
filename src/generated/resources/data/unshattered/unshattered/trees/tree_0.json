@@ -1,0 +1,119 @@
+{
+  "block_state": [
+    {
+      "block_pos": [
+        -10,
+        67,
+        0
+      ],
+      "block_state": {
+        "Name": "minecraft:spruce_leaves",
+        "Properties": {
+          "distance": "2",
+          "persistent": "true",
+          "waterlogged": "false"
+        }
+      }
+    },
+    {
+      "block_pos": [
+        -10,
+        66,
+        -1
+      ],
+      "block_state": {
+        "Name": "minecraft:spruce_leaves",
+        "Properties": {
+          "distance": "2",
+          "persistent": "true",
+          "waterlogged": "false"
+        }
+      }
+    },
+    {
+      "block_pos": [
+        -10,
+        66,
+        0
+      ],
+      "block_state": {
+        "Name": "minecraft:spruce_leaves",
+        "Properties": {
+          "distance": "1",
+          "persistent": "true",
+          "waterlogged": "false"
+        }
+      }
+    },
+    {
+      "block_pos": [
+        -9,
+        66,
+        0
+      ],
+      "block_state": {
+        "Name": "minecraft:spruce_leaves",
+        "Properties": {
+          "distance": "1",
+          "persistent": "true",
+          "waterlogged": "false"
+        }
+      }
+    },
+    {
+      "block_pos": [
+        -10,
+        65,
+        0
+      ],
+      "block_state": {
+        "Name": "unshattered:breakable_spruce_log",
+        "Properties": {
+          "axis": "y"
+        }
+      }
+    },
+    {
+      "block_pos": [
+        -9,
+        65,
+        0
+      ],
+      "block_state": {
+        "Name": "unshattered:breakable_spruce_log",
+        "Properties": {
+          "axis": "x"
+        }
+      }
+    },
+    {
+      "block_pos": [
+        -10,
+        64,
+        0
+      ],
+      "block_state": {
+        "Name": "unshattered:breakable_spruce_log",
+        "Properties": {
+          "axis": "y"
+        }
+      }
+    },
+    {
+      "block_pos": [
+        -10,
+        63,
+        0
+      ],
+      "block_state": {
+        "Name": "unshattered:breakable_spruce_log",
+        "Properties": {
+          "axis": "y"
+        }
+      }
+    }
+  ],
+  "dimension": "minecraft:overworld",
+  "max_logs": 4,
+  "tree_type": "spruce"
+}

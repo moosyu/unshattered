@@ -14,12 +14,12 @@ public enum TreeType implements StringRepresentable {
     SPRUCE(0.9f),
     FIG(0.85f);
 
-    private final float progressThreshold;
-    private final Identifier treeDestroyedDropTable;
+    public final float progressThreshold;
+    public final Identifier treeDestroyedDropTableId;
 
     TreeType(float progressThreshold) {
         this.progressThreshold = progressThreshold;
-        treeDestroyedDropTable = UnshatteredUtils.getUnshatteredIdentifier(name().toLowerCase(Locale.ROOT));
+        treeDestroyedDropTableId = UnshatteredUtils.getUnshatteredIdentifier(name().toLowerCase(Locale.ROOT));
     }
 
     @Override

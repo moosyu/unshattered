@@ -260,49 +260,49 @@ public class UnshatteredModelProvider extends ModelProvider {
 
         blockModels.createRotatedPillarWithHorizontalVariant(UnshatteredBlocks.FIG_LOG_BLOCK.get(), TexturedModel.COLUMN, TexturedModel.COLUMN_HORIZONTAL);
 
-        blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(UnshatteredBlocks.BREAKABLE_FIG_LOG_BLOCK.get(),
+        blockModels.blockStateOutput.accept(BlockModelGenerators.createAxisAlignedPillarBlock(UnshatteredBlocks.BREAKABLE_FIG_LOG_BLOCK.get(),
                 BlockModelGenerators.plainVariant(ModelTemplates.CUBE_COLUMN.create(UnshatteredBlocks.BREAKABLE_FIG_LOG_BLOCK.get(),
                         TextureMapping.column(UnshatteredBlocks.FIG_LOG_BLOCK.get()),
                         blockModels.modelOutput)
                 ))
         );
 
-        blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(UnshatteredBlocks.BREAKABLE_OAK_LOG_BLOCK.get(),
+        blockModels.blockStateOutput.accept(BlockModelGenerators.createAxisAlignedPillarBlock(UnshatteredBlocks.BREAKABLE_OAK_LOG_BLOCK.get(),
                 BlockModelGenerators.plainVariant(ModelTemplates.CUBE_COLUMN.create(UnshatteredBlocks.BREAKABLE_OAK_LOG_BLOCK.get(),
                         createColumnNoSideSuffix(Blocks.OAK_LOG),
                         blockModels.modelOutput)
                 ))
         );
 
-        blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(UnshatteredBlocks.BREAKABLE_BIRCH_LOG_BLOCK.get(),
+        blockModels.blockStateOutput.accept(BlockModelGenerators.createAxisAlignedPillarBlock(UnshatteredBlocks.BREAKABLE_BIRCH_LOG_BLOCK.get(),
                 BlockModelGenerators.plainVariant(ModelTemplates.CUBE_COLUMN.create(UnshatteredBlocks.BREAKABLE_BIRCH_LOG_BLOCK.get(),
                         createColumnNoSideSuffix(Blocks.BIRCH_LOG),
                         blockModels.modelOutput)
                 ))
         );
 
-        blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(UnshatteredBlocks.BREAKABLE_SPRUCE_LOG_BLOCK.get(),
+        blockModels.blockStateOutput.accept(BlockModelGenerators.createAxisAlignedPillarBlock(UnshatteredBlocks.BREAKABLE_SPRUCE_LOG_BLOCK.get(),
                 BlockModelGenerators.plainVariant(ModelTemplates.CUBE_COLUMN.create(UnshatteredBlocks.BREAKABLE_SPRUCE_LOG_BLOCK.get(),
                         createColumnNoSideSuffix(Blocks.SPRUCE_LOG),
                         blockModels.modelOutput)
                 ))
         );
 
-        blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(UnshatteredBlocks.BREAKABLE_JUNGLE_LOG_BLOCK.get(),
+        blockModels.blockStateOutput.accept(BlockModelGenerators.createAxisAlignedPillarBlock(UnshatteredBlocks.BREAKABLE_JUNGLE_LOG_BLOCK.get(),
                 BlockModelGenerators.plainVariant(ModelTemplates.CUBE_COLUMN.create(UnshatteredBlocks.BREAKABLE_JUNGLE_LOG_BLOCK.get(),
                         createColumnNoSideSuffix(Blocks.JUNGLE_LOG),
                         blockModels.modelOutput)
                 ))
         );
 
-        blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(UnshatteredBlocks.BREAKABLE_ACACIA_LOG_BLOCK.get(),
+        blockModels.blockStateOutput.accept(BlockModelGenerators.createAxisAlignedPillarBlock(UnshatteredBlocks.BREAKABLE_ACACIA_LOG_BLOCK.get(),
                 BlockModelGenerators.plainVariant(ModelTemplates.CUBE_COLUMN.create(UnshatteredBlocks.BREAKABLE_ACACIA_LOG_BLOCK.get(),
                         createColumnNoSideSuffix(Blocks.ACACIA_LOG),
                         blockModels.modelOutput)
                 ))
         );
 
-        blockModels.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(UnshatteredBlocks.BREAKABLE_DARK_OAK_LOG_BLOCK.get(),
+        blockModels.blockStateOutput.accept(BlockModelGenerators.createAxisAlignedPillarBlock(UnshatteredBlocks.BREAKABLE_DARK_OAK_LOG_BLOCK.get(),
                 BlockModelGenerators.plainVariant(ModelTemplates.CUBE_COLUMN.create(UnshatteredBlocks.BREAKABLE_DARK_OAK_LOG_BLOCK.get(),
                         createColumnNoSideSuffix(Blocks.DARK_OAK_LOG),
                         blockModels.modelOutput)

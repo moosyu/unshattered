@@ -124,4 +124,10 @@ public final class UnshatteredDataMaps {
             TreeType.CODEC
     ).build();
 
+    public static final DataMapType<Block, TreeType> SKILL_TREES_DATA = DataMapType.builder(
+            UnshatteredUtils.getUnshatteredIdentifier("skill_trees_data"),
+            Registries.BLOCK,
+            TreeType.CODEC
+    ).build();
+
 }

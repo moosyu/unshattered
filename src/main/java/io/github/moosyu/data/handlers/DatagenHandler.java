@@ -1,13 +1,16 @@
 package io.github.moosyu.data.handlers;
 
+import io.github.moosyu.Unshattered;
 import io.github.moosyu.abilities.data.PainToPower;
 import io.github.moosyu.blocks.BreakableTitaniumBlock;
 import io.github.moosyu.blocks.TalkingRockBlock;
 import io.github.moosyu.blocks.UnshatteredBlocks;
+import io.github.moosyu.data.attachments.PowderAttachment;
 import io.github.moosyu.dialogue.data.*;
 import io.github.moosyu.dialogue.data.events.*;
 import io.github.moosyu.entities.mob.SeaWitch;
 import io.github.moosyu.entities.projectile.SeaSpiritBottle;
+import io.github.moosyu.player.SkillTree;
 import io.github.moosyu.player.damage.UnshatteredDamageEffect;
 import io.github.moosyu.player.fishing.FishingCondition;
 import io.github.moosyu.player.fishing.TriggerMiscReward;
@@ -57,7 +60,6 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
 import static io.github.moosyu.Unshattered.MODID;
-import static net.minecraft.world.level.Level.OVERWORLD;
 
 @EventBusSubscriber(modid = MODID)
 public class DatagenHandler {
@@ -88,13 +90,13 @@ public class DatagenHandler {
                 }).add(DataPackRegistryHandler.REGION_BOUNDARY_REGISTRY_KEY, bootstrap -> {
                     HolderGetter<Region> regions = bootstrap.lookup(DataPackRegistryHandler.REGION_REGISTRY_KEY);
 
-                    registerRegionBoundary(bootstrap, new BoundaryCoordinates(new Vector2i(-2048, -2048), new Vector2i(2048, 2048), Integer.MIN_VALUE, 200, 0), UnshatteredRegions.DEFAULT_REGION, regions);
-                    registerRegionBoundary(bootstrap, new BoundaryCoordinates(new Vector2i(-2048, -2048), new Vector2i(2048, 2048), 200, Integer.MAX_VALUE, 0), UnshatteredRegions.SKY, regions);
-                    registerRegionBoundary(bootstrap, new BoundaryCoordinates(new Vector2i(-846, 688), new Vector2i(-1119, 825), 1), UnshatteredRegions.PLAINS_REGION, regions);
-                    registerRegionBoundary(bootstrap, new BoundaryCoordinates(new Vector2i(-1035, 837), new Vector2i(-1070, 805), 2), UnshatteredRegions.FORGOTTEN_DWELLING, regions);
-                    registerRegionBoundary(bootstrap, new BoundaryCoordinates(new Vector2i(-864, 707), new Vector2i(-937, 792), 2), UnshatteredRegions.HYTHE, regions);
+                    createRegionBoundary(bootstrap, new BoundaryCoordinates(new Vector2i(-2048, -2048), new Vector2i(2048, 2048), Integer.MIN_VALUE, 200, 0), UnshatteredRegions.DEFAULT_REGION, regions);
+                    createRegionBoundary(bootstrap, new BoundaryCoordinates(new Vector2i(-2048, -2048), new Vector2i(2048, 2048), 200, Integer.MAX_VALUE, 0), UnshatteredRegions.SKY, regions);
+                    createRegionBoundary(bootstrap, new BoundaryCoordinates(new Vector2i(-846, 688), new Vector2i(-1119, 825), 1), UnshatteredRegions.PLAINS_REGION, regions);
+                    createRegionBoundary(bootstrap, new BoundaryCoordinates(new Vector2i(-1035, 837), new Vector2i(-1070, 805), 2), UnshatteredRegions.FORGOTTEN_DWELLING, regions);
+                    createRegionBoundary(bootstrap, new BoundaryCoordinates(new Vector2i(-864, 707), new Vector2i(-937, 792), 2), UnshatteredRegions.HYTHE, regions);
                 }).add(DataPackRegistryHandler.DIALOGUE_TREE_REGISTRY_KEY, bootstrap -> {
-                    registerDialogueTree(bootstrap,
+                    createDialogueTree(bootstrap,
                             TalkingRockBlock.ROCK_IDENTIFIER,
                             new DialogueTree(List.of(
                                     createDialogueOriginWithSelfFlag(
@@ -143,7 +145,7 @@ public class DatagenHandler {
                     );
 
                     // got claude to make me a little webpage to help create these so i wouldnt go off the rails (sorry ocean) so this is just gonna look a little nasty
-                    registerDialogueTree(bootstrap,
+                    createDialogueTree(bootstrap,
                             JotraelineGreatforge.JOTRAELINE_GREATFORGE_IDENTIFIER,
                             new DialogueTree(List.of(new DialogueTreeOrigin(0,
                                     new DialogueNode(Component.translatable("dialogue.unshattered.jotraeline_greatforge.introduction"),
@@ -244,7 +246,7 @@ public class DatagenHandler {
                             ))
                     );
 
-                    registerDialogueTree(bootstrap,
+                    createDialogueTree(bootstrap,
                             WoolWeaver.WOOL_WEAVER_IDENTIFIER,
                             new DialogueTree(List.of(new DialogueTreeOrigin(1,
                                     new DialogueNode(Component.translatable("dialogue.unshattered.wool_weaver.greeting"),
@@ -290,7 +292,7 @@ public class DatagenHandler {
                             ))
                     );
 
-                    registerDialogueTree(bootstrap,
+                    createDialogueTree(bootstrap,
                             Bubu.BUBU_IDENTIFIER,
                             new DialogueTree(List.of(new DialogueTreeOrigin(0,
                                     new DialogueNode(Component.translatable("dialogue.unshattered.bubu_introduction"),
@@ -301,7 +303,7 @@ public class DatagenHandler {
                             )))
                     );
 
-                    registerDialogueTree(bootstrap,
+                    createDialogueTree(bootstrap,
                             Forger.FORGER_IDENTIFIER,
                             new DialogueTree(List.of(
                                     new DialogueTreeOrigin(0,
@@ -450,7 +452,7 @@ public class DatagenHandler {
                             ))
                     );
 
-                    registerDialogueTree(bootstrap,
+                    createDialogueTree(bootstrap,
                             Jenny.JENNY_IDENTIFIER,
                             new DialogueTree(List.of(new DialogueTreeOrigin(2,
                                     new DialogueNode(Component.translatable("dialogue.unshattered.jenny_introduction"),
@@ -460,7 +462,7 @@ public class DatagenHandler {
                             ))
                     );
 
-                    registerDialogueTree(bootstrap,
+                    createDialogueTree(bootstrap,
                             Einary.EINARY_IDENTIFIER,
                             new DialogueTree(List.of(new DialogueTreeOrigin(1,
                                     new DialogueNode(Component.translatable("dialogue.unshattered.einary_introduction"),
@@ -477,9 +479,8 @@ public class DatagenHandler {
                             ))
                     );
                 }).add(DataPackRegistryHandler.QUEST_REGISTRY_KEY, bootstrap -> {
-                    createQuest(bootstrap, TalkingRockBlock.ROCKS_QUEST, QuestTypes.NOVICE, new GiveItemDialogueEvent(BuiltInRegistries.ITEM.wrapAsHolder(Items.STONE), 1));
-
-                    bootstrap.register(ResourceKey.create(DataPackRegistryHandler.QUEST_REGISTRY_KEY, JotraelineGreatforge.APOLOGY_TOUR), new Quest(QuestTypes.NOVICE, Optional.empty()));
+                    createQuest(bootstrap, TalkingRockBlock.ROCKS_QUEST, List.of(), QuestTypes.NOVICE, new GiveItemDialogueEvent(BuiltInRegistries.ITEM.wrapAsHolder(Items.STONE), 1));
+                    createQuest(bootstrap, JotraelineGreatforge.APOLOGY_TOUR, List.of(), QuestTypes.NOVICE, null);
                 }).add(DataPackRegistryHandler.REGEN_PATH_REGISTRY_KEY, bootstrap -> {
                     createRegenPathWithBlocks(bootstrap, "stone", List.of(UnshatteredBlocks.BREAKABLE_STONE_BLOCK.get(),
                                     UnshatteredBlocks.BREAKABLE_COBBLESTONE_BLOCK.get(),
@@ -709,32 +710,36 @@ public class DatagenHandler {
                             Optional.of(10))
                     );
                 }).add(Registries.DAMAGE_TYPE, bootstrap -> {
-                    registerDamageType(bootstrap, PainToPower.BLOOD_CHALICE_DAMAGE_TYPE);
-                    registerDamageType(bootstrap, TossedTerrainGroup.TERRAIN_CRUSH);
-                    registerDamageType(bootstrap, TossedTerrain.TERRAIN_HIT);
-                    registerDamageType(bootstrap, FallingIcicle.ICICLE_SKEWER);
-                    registerDamageType(bootstrap, Frosty.FROSTY_SNOWBALL_DAMAGE_TYPE);
-                    registerDamageType(bootstrap, Yeti.ICE_BREATH_DAMAGE_TYPE);
-                    registerDamageType(bootstrap, Yeti.SLAM_DAMAGE_TYPE);
-                    registerDamageType(bootstrap, UnshatteredDamageEffect.UNSHATTERED_DAMAGE_EFFECT_DAMAGE_TYPE);
-                    registerDamageType(bootstrap, SeaWitch.WHIP);
-                    registerDamageType(bootstrap, SeaSpiritBottle.SEA_SPIRIT_COLLISION);
+                    createDamageType(bootstrap, PainToPower.BLOOD_CHALICE_DAMAGE_TYPE);
+                    createDamageType(bootstrap, TossedTerrainGroup.TERRAIN_CRUSH);
+                    createDamageType(bootstrap, TossedTerrain.TERRAIN_HIT);
+                    createDamageType(bootstrap, FallingIcicle.ICICLE_SKEWER);
+                    createDamageType(bootstrap, Frosty.FROSTY_SNOWBALL_DAMAGE_TYPE);
+                    createDamageType(bootstrap, Yeti.ICE_BREATH_DAMAGE_TYPE);
+                    createDamageType(bootstrap, Yeti.SLAM_DAMAGE_TYPE);
+                    createDamageType(bootstrap, UnshatteredDamageEffect.UNSHATTERED_DAMAGE_EFFECT_DAMAGE_TYPE);
+                    createDamageType(bootstrap, SeaWitch.WHIP);
+                    createDamageType(bootstrap, SeaSpiritBottle.SEA_SPIRIT_COLLISION);
                 }).add(DataPackRegistryHandler.TREE_REGISTRY_KEY, bootstrap -> {
                     TreeDefinition[] definitions = {new TreeDefinition(Level.OVERWORLD, new HashMap<>(Map.ofEntries(
-                            Map.entry(new BlockPos(-10, 63, 0), Blocks.SPRUCE_LOG.defaultBlockState()),
-                            Map.entry(new BlockPos(-10, 64, 0), Blocks.SPRUCE_LOG.defaultBlockState()),
-                            Map.entry(new BlockPos(-10, 65, 0), Blocks.SPRUCE_LOG.defaultBlockState()),
+                            Map.entry(new BlockPos(-10, 63, 0), BuiltInRegistries.BLOCK.getValue(UnshatteredUtils.getUnshatteredIdentifier("breakable_spruce_log")).defaultBlockState()),
+                            Map.entry(new BlockPos(-10, 64, 0), BuiltInRegistries.BLOCK.getValue(UnshatteredUtils.getUnshatteredIdentifier("breakable_spruce_log")).defaultBlockState()),
+                            Map.entry(new BlockPos(-10, 65, 0), BuiltInRegistries.BLOCK.getValue(UnshatteredUtils.getUnshatteredIdentifier("breakable_spruce_log")).defaultBlockState()),
+                            Map.entry(new BlockPos(-9, 65, 0), BuiltInRegistries.BLOCK.getValue(UnshatteredUtils.getUnshatteredIdentifier("breakable_spruce_log")).defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X)),
                             Map.entry(new BlockPos(-10, 66, -1), Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(BlockStateProperties.DISTANCE, 2).setValue(BlockStateProperties.PERSISTENT, true)),
                             Map.entry(new BlockPos(-10, 66, 0), Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(BlockStateProperties.DISTANCE, 1).setValue(BlockStateProperties.PERSISTENT, true)),
-                            Map.entry(new BlockPos(-9, 66, 0), Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(BlockStateProperties.DISTANCE, 2).setValue(BlockStateProperties.PERSISTENT, true)),
+                            Map.entry(new BlockPos(-9, 66, 0), Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(BlockStateProperties.DISTANCE, 1).setValue(BlockStateProperties.PERSISTENT, true)),
                             Map.entry(new BlockPos(-10, 67, 0), Blocks.SPRUCE_LEAVES.defaultBlockState().setValue(BlockStateProperties.DISTANCE, 2).setValue(BlockStateProperties.PERSISTENT, true))
-                    )), TreeType.SPRUCE),};
+                    )), 4, TreeType.SPRUCE)};
 
                     for (int i = 0; i < definitions.length; i++) {
                         bootstrap.register(ResourceKey.create(DataPackRegistryHandler.TREE_REGISTRY_KEY, UnshatteredUtils.getUnshatteredIdentifier("tree_" + i)),
                                 definitions[i]
                         );
                     }
+                }).add(DataPackRegistryHandler.SKILL_TREES_REGISTRY_KEY, bootstrap -> {
+                    createSkillTree(bootstrap, "heart_of_the_mountain", new SkillTree(Map.of(1, SkillTree.Perk.create("hotm_mining_speed", PowderAttachment.Type.MITHRIL_POWDER, ))));
+            createSkillTree(bootstrap, "heart_of_the_forest", new SkillTree(new HashMap<>()));
         });
 
         DatapackBuiltinEntriesProvider datapackProvider = new DatapackBuiltinEntriesProvider(packOutput, lookupProvider, registrySetBuilder, Set.of(MODID));
@@ -744,11 +749,15 @@ public class DatagenHandler {
 
     }
 
-    public static void registerDamageType(BootstrapContext<DamageType> bootstrap, ResourceKey<DamageType> damageTypeKey) {
+    private static void createSkillTree(BootstrapContext<SkillTree> bootstrap, String identifier, SkillTree skillTree) {
+        bootstrap.register(ResourceKey.create(DataPackRegistryHandler.SKILL_TREES_REGISTRY_KEY, UnshatteredUtils.getUnshatteredIdentifier(identifier)), skillTree);
+    }
+
+    public static void createDamageType(BootstrapContext<DamageType> bootstrap, ResourceKey<DamageType> damageTypeKey) {
         bootstrap.register(damageTypeKey, new DamageType(damageTypeKey.identifier().getPath(), DamageScaling.NEVER, 1.0f));
     }
 
-    private static void registerRegionBoundary(BootstrapContext<RegionBoundary> bootstrap, BoundaryCoordinates boundaryCoordinates, ResourceKey<Region> region, HolderGetter<Region> regions) {
+    private static void createRegionBoundary(BootstrapContext<RegionBoundary> bootstrap, BoundaryCoordinates boundaryCoordinates, ResourceKey<Region> region, HolderGetter<Region> regions) {
         Holder<Region> regionHolder = regions.getOrThrow(region);
 
         bootstrap.register(
@@ -757,7 +766,7 @@ public class DatagenHandler {
         );
     }
 
-    private static void registerDialogueTree(BootstrapContext<DialogueTree> bootstrap, Identifier dialogueTreeIdentifier, DialogueTree dialogueTree) {
+    private static void createDialogueTree(BootstrapContext<DialogueTree> bootstrap, Identifier dialogueTreeIdentifier, DialogueTree dialogueTree) {
         bootstrap.register(ResourceKey.create(DataPackRegistryHandler.DIALOGUE_TREE_REGISTRY_KEY, dialogueTreeIdentifier), dialogueTree);
     }
 
@@ -783,12 +792,12 @@ public class DatagenHandler {
         return new DialogueTreeOrigin(priority, dialogueNode, List.of(treeOriginIdentifier));
     }
 
-    private static void createQuest(BootstrapContext<Quest> bootstrap, Identifier questIdentifier, QuestTypes questTypes, DialogueTriggeredEvent questCompleteEvent) {
-        bootstrap.register(ResourceKey.create(DataPackRegistryHandler.QUEST_REGISTRY_KEY, questIdentifier), new Quest(questTypes, Optional.of(questCompleteEvent)));
-    }
-
-    private static void createQuest(BootstrapContext<Quest> bootstrap, Identifier questIdentifier, QuestTypes questTypes) {
-        bootstrap.register(ResourceKey.create(DataPackRegistryHandler.QUEST_REGISTRY_KEY, questIdentifier), new Quest(questTypes));
+    private static void createQuest(BootstrapContext<Quest> bootstrap, Identifier questIdentifier, List<Quest.Stage> stages, QuestTypes questTypes, @Nullable DialogueTriggeredEvent questCompleteEvent) {
+        if (stages.isEmpty()) {
+            Unshattered.LOGGER.error("attempt to datagen a quest without any stages failed!");
+        } else {
+            bootstrap.register(ResourceKey.create(DataPackRegistryHandler.QUEST_REGISTRY_KEY, questIdentifier), new Quest(questTypes, stages, Optional.ofNullable(questCompleteEvent)));
+        }
     }
 
     private static void createRegenPathWithBlocks(BootstrapContext<RegenPath> bootstrap, String identifier, List<Block> blocks, int regenTicks) {

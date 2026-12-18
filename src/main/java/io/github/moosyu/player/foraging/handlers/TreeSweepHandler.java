@@ -6,9 +6,13 @@ import io.github.moosyu.attributes.UnshatteredAttributeValue;
 import io.github.moosyu.data.UnshatteredDataMaps;
 import io.github.moosyu.data.drops.BlockBreakData;
 import io.github.moosyu.data.regen.RegenSavedData;
+import io.github.moosyu.player.foraging.TreeDefinition;
+import io.github.moosyu.player.foraging.TreeIndex;
+import io.github.moosyu.player.foraging.TreeProgressSavedData;
 import io.github.moosyu.util.UnshatteredUtils;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -34,13 +38,16 @@ public class TreeSweepHandler {
 
     private static class TreeBreakInstance {
         private final List<BreakTask> tasks;
+        private final List<BreakTask> brokenTasks = new ArrayList<>();
         private final BlockState startState;
         private int listPos = 0;
         private int cooldown = BREAK_COOLDOWN_MAX;
 
-        public TreeBreakInstance(List<BreakTask> tasks, BlockState startState) {
+        public TreeBreakInstance(List<BreakTask> tasks, BreakTask startTask, BlockState startState) {
             this.tasks = tasks;
             this.startState = startState;
+            // the block the player clicked is broken before the sweep instance is created
+            this.brokenTasks.add(startTask);
         }
 
         private boolean tick() {
@@ -56,11 +63,10 @@ public class TreeSweepHandler {
 
             BreakTask current = tasks.get(listPos);
             Level level = current.level();
-            BlockPos pos = current.pos();
+            BlockPos blockPos = current.pos();
 
-            if (!level.isEmptyBlock(pos)) {
-                ServerLevel serverLevel = (ServerLevel) level;
-                serverLevel.getDataStorage().computeIfAbsent(RegenSavedData.ID).destroyRegeneratingBlock(pos, serverLevel, current.player);
+            if (!level.isEmptyBlock(blockPos) && tryBreakTree((ServerLevel) level, blockPos, current.player())) {
+                brokenTasks.add(current);
             }
 
             listPos++;
@@ -77,14 +83,15 @@ public class TreeSweepHandler {
                 return;
             }
 
-            AbilityEvent event = new AbilityEvent.BlockBreak(player, startState, player.getMainHandItem(), tasks.size());
+            AbilityEvent event = new AbilityEvent.BlockBreak(player, startState, player.getMainHandItem(), brokenTasks.size());
 
             try (AbilityScope _ = AbilityScope.open(serverPlayer, AbilityTriggerType.TREE_BREAK_INSTANCE_FINISH, event);
                  AbilityScope _ = AbilityScope.open(serverPlayer, AbilityTriggerType.PLAYER_BREAK_SWEEP_BLOCK, event)) {
                 PlayerSkillsAttachment skills = player.getData(PLAYER_SKILLS.get());
                 float expReward = 0.0f;
 
-                for (BreakTask current : tasks) {
+                // only reward the blocks that actually broke, the tree may have locked itself partway through the sweep
+                for (BreakTask current : brokenTasks) {
                     UnshatteredUtils.addBlockBrokenResultToInventory(current.state().typeHolder(), player, UnshatteredAttributeValue.FORAGING_FORTUNE);
 
                     BlockBreakData blockBreakData = current.state().getData(UnshatteredDataMaps.BLOCK_BREAK_DATA);
@@ -104,13 +111,26 @@ public class TreeSweepHandler {
             return;
         }
 
+        ServerLevel serverLevel = (ServerLevel) level;
+        TreeIndex.TreeData startTree = TreeIndex.treeIndex == null
+                ? null
+                : TreeIndex.treeIndex.lookup(serverLevel.dimension(), startPos);
+
+        // locked trees cant be broken while they fell or regenerate. the client already predicted the break,
+        // so send the block back to that player to undo it
+        if (startTree != null && TreeProgressSavedData.get(serverLevel.getServer()).isLocked(startTree.id())) {
+            serverPlayer.connection.send(new ClientboundBlockUpdatePacket(startPos, level.getBlockState(startPos)));
+            return;
+        }
+
         PlayerSkillsAttachment skills = player.getData(PLAYER_SKILLS.get());
         BlockState startBlock = level.getBlockState(startPos);
         ItemStack tool = player.getMainHandItem();
 
         // removing the initial block (as the vanilla block break is cancelled)
-        ServerLevel serverLevel = (ServerLevel) level;
-        serverLevel.getDataStorage().computeIfAbsent(RegenSavedData.ID).destroyRegeneratingBlock(startPos, serverLevel, player);
+        if (!tryBreakTree(serverLevel, startPos, player)) {
+            return;
+        }
 
         int sweep = (int) player.getAttributeValue(UnshatteredAttributeValue.SWEEP.holder);
         if (sweep <= 0) {
@@ -130,9 +150,10 @@ public class TreeSweepHandler {
             return;
         }
 
+        BreakTask startTask = new BreakTask(level, startPos, player, startBlock);
         Queue<BreakTask> result = breakConnectedLogs(level, startPos, player, sweep);
-        result.add(new BreakTask(level, startPos, player, startBlock));
-        ACTIVE_BREAKS.add(new TreeBreakInstance(new ArrayList<>(result), startBlock));
+        result.add(startTask);
+        ACTIVE_BREAKS.add(new TreeBreakInstance(new ArrayList<>(result), startTask, startBlock));
     }
 
     private static Queue<BreakTask> breakConnectedLogs(Level level, BlockPos startPos, Player player, int sweep) {
@@ -192,5 +213,29 @@ public class TreeSweepHandler {
                 iterator.remove();
             }
         }
+    }
+
+    /**
+     * break a log depending on whether its part of a structure or a lone block
+     * @return whether the block was broken
+     */
+    private static boolean tryBreakTree(ServerLevel level, BlockPos blockPos, Player player) {
+        TreeIndex.TreeData treeData = (TreeIndex.treeIndex != null)
+                ? TreeIndex.treeIndex.lookup(level.dimension(), blockPos)
+                : null;
+
+        if (treeData != null) {
+            return TreeProgressSavedData.get(level.getServer()).tryBreakTreeBlock(level,
+                    treeData.id(),
+                    new TreeDefinition.Entry(blockPos, level.getBlockState(blockPos)),
+                    player
+            );
+        }
+
+        level.getDataStorage().computeIfAbsent(RegenSavedData.ID).breakRegeneratingBlock(blockPos,
+                level,
+                player
+        );
+        return true;
     }
 }

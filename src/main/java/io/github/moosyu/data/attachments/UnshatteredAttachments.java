@@ -9,10 +9,12 @@ import io.github.moosyu.gui.menus.containers.StorageContainer;
 import io.github.moosyu.gui.menus.containers.TalismanContainer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -73,14 +75,6 @@ public final class UnshatteredAttachments {
                     .build()
     );
 
-    public static final Supplier<AttachmentType<PlayerQuestsAttachment>> PLAYER_QUESTS = ATTACHMENT_TYPES.register("player_quests", () ->
-            AttachmentType.builder(PlayerQuestsAttachment::new)
-                    .serialize(PlayerQuestsAttachment.CODEC.fieldOf("quests"))
-                    .sync(PlayerQuestsAttachment.STREAM_CODEC)
-                    .copyOnDeath()
-                    .build()
-    );
-
     public static final Supplier<AttachmentType<Integer>> PLAYER_FEROCITY_COOLDOWN = ATTACHMENT_TYPES.register("player_ferocity_cooldown", () -> AttachmentType.builder(() -> 0).build());
 
     public static final Supplier<AttachmentType<StorageContainer>> PLAYER_BANK_STORAGE = ATTACHMENT_TYPES.register("player_bank_storage", () -> AttachmentType.serializable(StorageContainer::new).build());
@@ -116,4 +110,24 @@ public final class UnshatteredAttachments {
                     .serialize(BlockPos.CODEC.fieldOf("block_pos"))
                     .build()
     );
+
+    // to track players receiving quest rewards offline
+    public static final Supplier<AttachmentType<HashSet<Identifier>>> PLAYER_COMPLETED_QUESTS = ATTACHMENT_TYPES.register("player_completed_quests", () ->
+            AttachmentType.<HashSet<Identifier>>builder(() -> new HashSet<>())
+                    .serialize(Identifier.CODEC.listOf().xmap(
+                            HashSet::new,
+                            List::copyOf
+                    ).fieldOf("completed_quests"))
+                    .copyOnDeath()
+                    .build()
+    );
+
+    public static final Supplier<AttachmentType<PowderAttachment>> PLAYER_POWDER = ATTACHMENT_TYPES.register("player_powder", () ->
+            AttachmentType.builder(() -> new PowderAttachment())
+                    .serialize(PowderAttachment.CODEC.fieldOf("powders"))
+                    .sync(PowderAttachment.STREAM_CODEC)
+                    .copyOnDeath()
+                    .build()
+    );
+
 }

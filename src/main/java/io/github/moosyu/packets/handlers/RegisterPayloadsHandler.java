@@ -13,6 +13,7 @@ import io.github.moosyu.gui.menus.StorageMenu;
 import io.github.moosyu.gui.menus.TalismansMenu;
 import io.github.moosyu.packets.*;
 import io.github.moosyu.player.fishing.packets.FishApproachingSyncPacket;
+import io.github.moosyu.data.attachments.PlayerSkillsAttachment;
 import io.github.moosyu.util.UnshatteredUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;

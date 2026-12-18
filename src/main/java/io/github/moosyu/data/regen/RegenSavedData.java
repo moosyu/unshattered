@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.moosyu.Unshattered;
 import io.github.moosyu.data.handlers.DataPackRegistryHandler;
 import io.github.moosyu.packets.BlockBreakSyncPacket;
+import io.github.moosyu.util.UnshatteredUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
@@ -27,7 +28,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-import static io.github.moosyu.Unshattered.MODID;
 import static io.github.moosyu.data.regen.RegenPaths.RegenPath;
 
 public final class RegenSavedData extends SavedData {
@@ -50,7 +50,7 @@ public final class RegenSavedData extends SavedData {
      * @param blockPos global position of block being broken
      * @param level serverlevel of block being broken
      */
-    public void destroyRegeneratingBlock(BlockPos blockPos, ServerLevel level, Player brokenBy) {
+    public void breakRegeneratingBlock(BlockPos blockPos, ServerLevel level, Player brokenBy) {
         GlobalPos globalPos = GlobalPos.of(level.dimension(), blockPos);
         Registry<RegenPath> registry = regenPathRegistry(level);
 
@@ -66,7 +66,7 @@ public final class RegenSavedData extends SavedData {
             if (newRegenPathIndex < regenPath.path().size()) {
                 level.setBlockAndUpdate(globalPos.pos(), regenPath.path().get(newRegenPathIndex));
                 regenQueue.put(globalPos, new RegenState(state.regenPathIdentifier(), newRegenPathIndex, regenPath.regenTicks(), brokenBy.getUUID()));
-                this.setDirty();
+                setDirty();
                 PacketDistributor.sendToPlayersTrackingChunk(level, ChunkPos.containing(blockPos), new BlockBreakSyncPacket(blockPos, state.regenPathIdentifier, newRegenPathIndex));
             }
         } else {
@@ -82,7 +82,7 @@ public final class RegenSavedData extends SavedData {
 
                 level.setBlockAndUpdate(globalPos.pos(), regenPath.path().get(regenPath.stagesIncremented()));
                 regenQueue.put(globalPos, new RegenState(regenPathKey, regenPath.stagesIncremented(), regenPath.regenTicks(), brokenBy.getUUID()));
-                this.setDirty();
+                setDirty();
                 PacketDistributor.sendToPlayersTrackingChunk(level, ChunkPos.containing(blockPos), new BlockBreakSyncPacket(blockPos, regenPathKey, regenPath.stagesIncremented()));
             }
         }
@@ -90,34 +90,41 @@ public final class RegenSavedData extends SavedData {
 
     /**
      * regenerates a block in the regen queue
+     * <p>
+     * does not remove the entry from {@link #regenQueue} itself, so callers iterating the queue can remove it safely
      * @param globalPos the global position of the block being regenerated
      * @param level server level
+     * @return true if the block finished regenerating and its entry can be removed from the queue
      */
-    public void regenerateBlock(GlobalPos globalPos, ServerLevel level) {
-        if (regenQueue.containsKey(globalPos)) {
-            BlockPos blockPos = globalPos.pos();
-            RegenState regenState = regenQueue.get(globalPos);
-            int newRegenPathIndex = regenState.regenPathIndex - 1;
-            RegenPath regenPath = regenPathRegistry(level).getValue(regenState.regenPathIdentifier());
-
-            if (regenPath != null && level.getEntitiesOfClass(Player.class, new AABB(blockPos)).isEmpty() && (regenPath.regenCondition().isEmpty() || regenPath.regenCondition().get().test(level, blockPos))) {
-                level.setBlockAndUpdate(blockPos, newRegenPathIndex == 0 ? regenPath.rollRestoredState(level, regenState) : regenPath.path().get(newRegenPathIndex));
-                if (newRegenPathIndex == 0) {
-                    regenQueue.remove(globalPos);
-                    PacketDistributor.sendToPlayersTrackingChunk(level,
-                            ChunkPos.containing(blockPos),
-                            new BlockBreakSyncPacket(blockPos, regenState.regenPathIdentifier(), 0)
-                    );
-                } else {
-                    regenQueue.put(globalPos, new RegenState(regenState.regenPathIdentifier(), newRegenPathIndex, regenPath.regenTicks(), regenState.brokenBy));
-                    PacketDistributor.sendToPlayersTrackingChunk(level,
-                            ChunkPos.containing(blockPos),
-                            new BlockBreakSyncPacket(blockPos, regenState.regenPathIdentifier(), newRegenPathIndex));
-                }
-
-                this.setDirty();
-            }
+    public boolean regenerateBlock(GlobalPos globalPos, ServerLevel level) {
+        if (!regenQueue.containsKey(globalPos)) {
+            return false;
         }
+
+        BlockPos blockPos = globalPos.pos();
+        RegenState regenState = regenQueue.get(globalPos);
+        int newRegenPathIndex = regenState.regenPathIndex - 1;
+        RegenPath regenPath = regenPathRegistry(level).getValue(regenState.regenPathIdentifier());
+
+        if (regenPath == null || !level.getEntitiesOfClass(Player.class, new AABB(blockPos)).isEmpty() || (regenPath.regenCondition().isPresent() && !regenPath.regenCondition().get().test(level, blockPos))) {
+            return false;
+        }
+
+        level.setBlockAndUpdate(blockPos, newRegenPathIndex == 0 ? regenPath.rollRestoredState(level, regenState) : regenPath.path().get(newRegenPathIndex));
+        if (newRegenPathIndex == 0) {
+            PacketDistributor.sendToPlayersTrackingChunk(level,
+                    ChunkPos.containing(blockPos),
+                    new BlockBreakSyncPacket(blockPos, regenState.regenPathIdentifier(), 0)
+            );
+        } else {
+            regenQueue.put(globalPos, new RegenState(regenState.regenPathIdentifier(), newRegenPathIndex, regenPath.regenTicks(), regenState.brokenBy));
+            PacketDistributor.sendToPlayersTrackingChunk(level,
+                    ChunkPos.containing(blockPos),
+                    new BlockBreakSyncPacket(blockPos, regenState.regenPathIdentifier(), newRegenPathIndex));
+        }
+
+        setDirty();
+        return newRegenPathIndex == 0;
     }
 
     /**
@@ -149,7 +156,7 @@ public final class RegenSavedData extends SavedData {
     );
 
     public static final SavedDataType<RegenSavedData> ID = new SavedDataType<>(
-            Identifier.fromNamespaceAndPath(MODID, "regen_data"),
+            UnshatteredUtils.getUnshatteredIdentifier("regen_data"),
             RegenSavedData::new,
             RecordCodecBuilder.create(instance -> instance.group(
                     REGEN_QUEUE_CODEC.fieldOf("regen_queue").forGetter(data -> data.regenQueue)

@@ -4,10 +4,9 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.moosyu.Unshattered;
 import io.github.moosyu.data.handlers.DataPackRegistryHandler;
-import io.github.moosyu.data.attachments.PlayerQuestsAttachment;
-import io.github.moosyu.data.attachments.UnshatteredAttachments;
 import io.github.moosyu.dialogue.data.DialogueTriggeredEvent;
 import io.github.moosyu.dialogue.quests.Quest;
+import io.github.moosyu.dialogue.quests.QuestSavedData;
 import net.minecraft.core.Registry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -27,10 +26,10 @@ public record StartQuestDialogueEvent(Identifier questIdentifier) implements Dia
             return;
         }
 
-        PlayerQuestsAttachment playerQuests = player.getData(UnshatteredAttachments.PLAYER_QUESTS);
+        QuestSavedData quests = QuestSavedData.get(player.level().getServer());
 
         // a quest can only be accepted once, even if the dialogue is triggered again
-        if (!playerQuests.addQuest(questIdentifier, player)) {
+        if (!quests.addQuest(questIdentifier, player.level())) {
             player.sendSystemMessage(Component.translatable("quest.message.unshattered.already_accepted")
                     .withColor(0xFFFF5555));
         }

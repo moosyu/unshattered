@@ -108,6 +108,7 @@ public class TreeCommand {
             return 0;
         }
 
+        int maxLogs = 0;
         HashMap<BlockPos, BlockState> data = new HashMap<>();
         Map<BlockPos, Integer> bestDistance = new HashMap<>();
         Queue<QueuedPosition> queue = new ArrayDeque<>();
@@ -118,13 +119,18 @@ public class TreeCommand {
         while (!queue.isEmpty()) {
             QueuedPosition current = queue.poll();
 
-            // a shorter path to this position was found after this entry was queued
+            // a shorter path to this position was found after this entry was queued so its stale
             if (current.distance > bestDistance.get(current.blockPos)) {
                 continue;
             }
 
-            if (getPositionType(level, current.blockPos) != TreePositionType.NONE) {
+            TreePositionType positionType = getPositionType(level, current.blockPos);
+
+            if (positionType != TreePositionType.NONE) {
                 data.put(current.blockPos, level.getBlockState(current.blockPos));
+                if (positionType == TreePositionType.LOG) {
+                    maxLogs++;
+                }
             }
 
             for (int x = -1; x <= 1; x++) {
@@ -184,7 +190,7 @@ public class TreeCommand {
                 .map(entry -> "        Map.entry(new BlockPos(" + entry.getKey().getX() + ", " + entry.getKey().getY() + ", " + entry.getKey().getZ() + "), "
                         + blockStateToString(entry.getValue()) + ")")
                 .collect(Collectors.joining(",\n"))
-                + "\n)), " + treeTypeText + "),";
+                + "\n)), " + maxLogs + ", " + treeTypeText + "),";
 
         Component message = Component.literal("registered tree (" + data.size() + " blocks), click to copy")
                 .withStyle(Style.EMPTY
@@ -234,7 +240,7 @@ public class TreeCommand {
         if (id.getNamespace().equals("minecraft")) {
             builder.append("Blocks.").append(id.getPath().toUpperCase(Locale.ROOT));
         } else {
-            builder.append("BuiltInRegistries.BLOCK.getValue(ResourceLocation.parse(\"").append(id).append("\"))");
+            builder.append("BuiltInRegistries.BLOCK.getValue(UnshatteredUtils.getUnshatteredIdentifier(\"").append(id.getPath()).append("\"))");
         }
 
         builder.append(".defaultBlockState()");
@@ -242,7 +248,6 @@ public class TreeCommand {
         for (Property<?> property : state.getProperties()) {
             Object value = state.getValue(property);
 
-            // properties left at their default don't need a setValue call
             if (value.equals(defaultState.getValue(property))) {
                 continue;
             }

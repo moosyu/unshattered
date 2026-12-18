@@ -711,6 +711,8 @@
   "quest.title.unshattered.quest_started": "Quest Started",
   "quest.name.unshattered.apology_tour": "Apology Tour",
   "quest.message.unshattered.already_accepted": "You have already accepted this quest.",
+  "quest.message.unshattered.offline_single": "The reward for a completed quest while you were offline was added to your inventory!",
+  "quest.message.unshattered.offline_multiple": "The rewards quests completed while you were offline were added to your inventory!",
 
   "sound.unshattered.ferocity_trigger": "Ferocity Slash",
   "sound.unshattered.icicle_place": "Icicle Place",

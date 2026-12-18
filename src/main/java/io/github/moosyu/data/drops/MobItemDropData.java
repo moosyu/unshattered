@@ -4,8 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.moosyu.data.attachments.PlayerSkillsAttachment;
 import io.github.moosyu.items.ItemRange;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 
 /**
