@@ -1,8 +1,7 @@
 package io.github.moosyu.data.handlers;
 
-import com.mojang.serialization.Codec;
 import io.github.moosyu.dialogue.data.DialogueTree;
-import io.github.moosyu.player.SkillTree;
+import io.github.moosyu.player.skills.SkillTree;
 import io.github.moosyu.player.fishing.FishingRewardTypes;
 import io.github.moosyu.player.fishing.TriggerMiscReward;
 import io.github.moosyu.dialogue.quests.Quest;
@@ -12,13 +11,10 @@ import io.github.moosyu.data.regions.RegionBoundary;
 import io.github.moosyu.player.foraging.TreeDefinition;
 import io.github.moosyu.util.UnshatteredUtils;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
-
-import java.util.HashMap;
 
 import static io.github.moosyu.Unshattered.MODID;
 

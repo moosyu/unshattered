@@ -15,5 +15,6 @@ public class CommandHandler {
         CoinsCommand.register(event.getDispatcher());
         FlagsCommand.register(event.getDispatcher());
         TreeCommand.register(event.getDispatcher());
+        SkillsCommand.register(event.getDispatcher());
     }
 }

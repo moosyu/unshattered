@@ -10,7 +10,9 @@ import io.github.moosyu.dialogue.data.*;
 import io.github.moosyu.dialogue.data.events.*;
 import io.github.moosyu.entities.mob.SeaWitch;
 import io.github.moosyu.entities.projectile.SeaSpiritBottle;
-import io.github.moosyu.player.SkillTree;
+import io.github.moosyu.player.skills.MountainPerkIdentifiers;
+import io.github.moosyu.player.skills.PerkFormulas;
+import io.github.moosyu.player.skills.SkillTree;
 import io.github.moosyu.player.damage.UnshatteredDamageEffect;
 import io.github.moosyu.player.fishing.FishingCondition;
 import io.github.moosyu.player.fishing.TriggerMiscReward;
@@ -738,9 +740,26 @@ public class DatagenHandler {
                         );
                     }
                 }).add(DataPackRegistryHandler.SKILL_TREES_REGISTRY_KEY, bootstrap -> {
-                    createSkillTree(bootstrap, "heart_of_the_mountain", new SkillTree(Map.of(1, SkillTree.Perk.create("hotm_mining_speed", PowderAttachment.Type.MITHRIL_POWDER, ))));
-            createSkillTree(bootstrap, "heart_of_the_forest", new SkillTree(new HashMap<>()));
-        });
+                    createSkillTree(bootstrap, "heart_of_the_mountain", new SkillTree(List.of(
+                            new SkillTree.Perk(MountainPerkIdentifiers.MINING_SPEED, PowderAttachment.Type.MITHRIL_POWDER, PerkFormulas.HOTM_MINING_SPEED, 50, MountainPerkIdentifiers.MINING_FORTUNE),
+                            new SkillTree.Perk(MountainPerkIdentifiers.MINING_SPEED_BOOST, PowderAttachment.Type.MITHRIL_POWDER, null, 1, Set.of(MountainPerkIdentifiers.PICKOBULUS), MountainPerkIdentifiers.PRECISION_MINING),
+                            new SkillTree.Perk(MountainPerkIdentifiers.PRECISION_MINING, PowderAttachment.Type.MITHRIL_POWDER, null, 1, MountainPerkIdentifiers.MINING_SPEED_BOOST, MountainPerkIdentifiers.MINING_FORTUNE),
+                            new SkillTree.Perk(MountainPerkIdentifiers.MINING_FORTUNE, PowderAttachment.Type.MITHRIL_POWDER, PerkFormulas.HOTM_MINING_FORTUNE, 50, MountainPerkIdentifiers.PRECISION_MINING, MountainPerkIdentifiers.TITANIUM_INSANIUM),
+                            new SkillTree.Perk(MountainPerkIdentifiers.TITANIUM_INSANIUM, PowderAttachment.Type.MITHRIL_POWDER, PerkFormulas.HOTM_TITANIUM_INSANIUM, 50, MountainPerkIdentifiers.MINING_FORTUNE, MountainPerkIdentifiers.PICKOBULUS),
+                            new SkillTree.Perk(MountainPerkIdentifiers.PICKOBULUS, PowderAttachment.Type.MITHRIL_POWDER, null, 1, Set.of(MountainPerkIdentifiers.MINING_SPEED_BOOST), MountainPerkIdentifiers.TITANIUM_INSANIUM)
+                            ), 2)
+                    );
+
+                    createSkillTree(bootstrap, "heart_of_the_forest", new SkillTree(List.of(
+                            new SkillTree.Perk(MountainPerkIdentifiers.SWEEP, PowderAttachment.Type.FOREST_WHISPERS, PerkFormulas.HOTF_SWEEP, 1, MountainPerkIdentifiers.FORAGING_FORTUNE),
+                            new SkillTree.Perk(MountainPerkIdentifiers.DAMAGE_BOOST, PowderAttachment.Type.FOREST_WHISPERS, PerkFormulas.HOTF_SWEEP, 1, Set.of(MountainPerkIdentifiers.AXE_TOSS), MountainPerkIdentifiers.LUCK_OF_THE_FOREST),
+                            new SkillTree.Perk(MountainPerkIdentifiers.LUCK_OF_THE_FOREST, PowderAttachment.Type.FOREST_WHISPERS, PerkFormulas.HOTF_LUCK_OF_THE_FOREST, 40, MountainPerkIdentifiers.DAMAGE_BOOST, MountainPerkIdentifiers.FORAGING_FORTUNE),
+                            new SkillTree.Perk(MountainPerkIdentifiers.FORAGING_FORTUNE, PowderAttachment.Type.FOREST_WHISPERS, PerkFormulas.HOTF_FORAGING_FORTUNE, 50, MountainPerkIdentifiers.LUCK_OF_THE_FOREST, MountainPerkIdentifiers.COLLECTOR),
+                            new SkillTree.Perk(MountainPerkIdentifiers.COLLECTOR, PowderAttachment.Type.FOREST_WHISPERS, PerkFormulas.HOTF_COLLECTOR, 50, MountainPerkIdentifiers.COLLECTOR, MountainPerkIdentifiers.AXE_TOSS),
+                            new SkillTree.Perk(MountainPerkIdentifiers.AXE_TOSS, PowderAttachment.Type.FOREST_WHISPERS, null, 1, Set.of(MountainPerkIdentifiers.DAMAGE_BOOST), MountainPerkIdentifiers.COLLECTOR)
+                            ), 2)
+                    );
+                });
 
         DatapackBuiltinEntriesProvider datapackProvider = new DatapackBuiltinEntriesProvider(packOutput, lookupProvider, registrySetBuilder, Set.of(MODID));
         event.addProvider(datapackProvider);

@@ -30,7 +30,7 @@ public class UnshatteredTabs {
                     closeContainerKeepScreen();
                     minecraft.setScreen(new InventoryScreen(minecraft.player));
                 }
-            });
+    });
 
     public static final UnshatteredTab CRAFTING = new UnshatteredTab("crafting",
             TabIcon.item(Items.CRAFTING_TABLE),
@@ -38,7 +38,7 @@ public class UnshatteredTabs {
             () -> {
                 closeContainerKeepScreen();
                 ClientPacketDistributor.sendToServer(new OpenCraftingPacket());
-            });
+    });
 
     public static final UnshatteredTab STORAGE = new UnshatteredTab("storage",
             TabIcon.item(Items.CHEST),
@@ -46,7 +46,7 @@ public class UnshatteredTabs {
             () -> {
                 closeContainerKeepScreen();
                 ClientPacketDistributor.sendToServer(new OpenStoragePacket());
-            });
+    });
 
     public static final UnshatteredTab TALISMAN_BAG = new UnshatteredTab("talisman_bag",
             TabIcon.item(Items.ENDER_CHEST),
@@ -54,7 +54,7 @@ public class UnshatteredTabs {
             () -> {
                 closeContainerKeepScreen();
                 ClientPacketDistributor.sendToServer(new OpenTalismanBagPacket());
-            });
+    });
 
     public static final UnshatteredTab STATS = new UnshatteredTab("stats",
             TabIcon.item(Items.BOOK),
@@ -74,12 +74,6 @@ public class UnshatteredTabs {
             () -> {}
     );
 
-    public static final UnshatteredTab SKILL_TREES = new UnshatteredTab("skill_trees",
-            TabIcon.item(Items.OAK_SAPLING),
-            Component.translatable("screen.unshattered.skill_trees"),
-            () -> {}
-    );
-
     public static final UnshatteredTab QUESTS = new UnshatteredTab("quests",
             TabIcon.item(Items.WRITTEN_BOOK),
             Component.translatable("screen.unshattered.quests"),
@@ -92,9 +86,9 @@ public class UnshatteredTabs {
             () -> {
                 closeContainerKeepScreen();
                 ClientPacketDistributor.sendToServer(new OpenSackOfSacksPacket());
-            });
+    });
 
-    public static final UnshatteredTab[] ALL = {INVENTORY, CRAFTING, STORAGE, TALISMAN_BAG, STATS, SKILLS, PETS, SKILL_TREES, QUESTS, SACK_OF_SACKS};
+    public static final UnshatteredTab[] ALL = {INVENTORY, CRAFTING, STORAGE, TALISMAN_BAG, STATS, SKILLS, PETS, QUESTS, SACK_OF_SACKS};
 
     /**
      * needs to be called after super.extractBackground

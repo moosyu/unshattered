@@ -1,0 +1,67 @@
+{
+  "levels": 2,
+  "perks": [
+    {
+      "type": "forest_whispers",
+      "connections": [
+        "unshattered:hotf_foraging_fortune"
+      ],
+      "identifier": "unshattered:hotf_sweep",
+      "level_formula": "unshattered:hotf_sweep",
+      "max_level": 1
+    },
+    {
+      "type": "forest_whispers",
+      "connections": [
+        "unshattered:hotf_luck_of_the_forest"
+      ],
+      "exclusive_of": [
+        "unshattered:hotf_axe_toss"
+      ],
+      "identifier": "unshattered:hotf_damage_boost",
+      "level_formula": "unshattered:hotf_sweep",
+      "max_level": 1
+    },
+    {
+      "type": "forest_whispers",
+      "connections": [
+        "unshattered:hotf_damage_boost",
+        "unshattered:hotf_foraging_fortune"
+      ],
+      "identifier": "unshattered:hotf_luck_of_the_forest",
+      "level_formula": "unshattered:hotf_luck_of_the_forest",
+      "max_level": 40
+    },
+    {
+      "type": "forest_whispers",
+      "connections": [
+        "unshattered:hotf_collector",
+        "unshattered:hotf_luck_of_the_forest"
+      ],
+      "identifier": "unshattered:hotf_foraging_fortune",
+      "level_formula": "unshattered:hotf_foraging_fortune",
+      "max_level": 50
+    },
+    {
+      "type": "forest_whispers",
+      "connections": [
+        "unshattered:hotf_collector",
+        "unshattered:hotf_axe_toss"
+      ],
+      "identifier": "unshattered:hotf_collector",
+      "level_formula": "unshattered:hotf_collector",
+      "max_level": 50
+    },
+    {
+      "type": "forest_whispers",
+      "connections": [
+        "unshattered:hotf_collector"
+      ],
+      "exclusive_of": [
+        "unshattered:hotf_damage_boost"
+      ],
+      "identifier": "unshattered:hotf_axe_toss",
+      "max_level": 1
+    }
+  ]
+}

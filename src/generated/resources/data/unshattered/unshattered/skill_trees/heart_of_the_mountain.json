@@ -1,0 +1,65 @@
+{
+  "levels": 2,
+  "perks": [
+    {
+      "type": "mithril_powder",
+      "connections": [
+        "unshattered:hotm_mining_fortune"
+      ],
+      "identifier": "unshattered:hotm_mining_speed",
+      "level_formula": "unshattered:hotm_mining_speed",
+      "max_level": 50
+    },
+    {
+      "type": "mithril_powder",
+      "connections": [
+        "unshattered:hotm_precision_mining"
+      ],
+      "exclusive_of": [
+        "unshattered:hotm_pickobulus"
+      ],
+      "identifier": "unshattered:hotm_mining_speed_boost",
+      "max_level": 1
+    },
+    {
+      "type": "mithril_powder",
+      "connections": [
+        "unshattered:hotm_mining_speed_boost",
+        "unshattered:hotm_mining_fortune"
+      ],
+      "identifier": "unshattered:hotm_precision_mining",
+      "max_level": 1
+    },
+    {
+      "type": "mithril_powder",
+      "connections": [
+        "unshattered:hotm_titanium_insanium",
+        "unshattered:hotm_precision_mining"
+      ],
+      "identifier": "unshattered:hotm_mining_fortune",
+      "level_formula": "unshattered:hotm_mining_fortune",
+      "max_level": 50
+    },
+    {
+      "type": "mithril_powder",
+      "connections": [
+        "unshattered:hotm_pickobulus",
+        "unshattered:hotm_mining_fortune"
+      ],
+      "identifier": "unshattered:hotm_titanium_insanium",
+      "level_formula": "unshattered:hotm_titanium_insanium",
+      "max_level": 50
+    },
+    {
+      "type": "mithril_powder",
+      "connections": [
+        "unshattered:hotm_titanium_insanium"
+      ],
+      "exclusive_of": [
+        "unshattered:hotm_mining_speed_boost"
+      ],
+      "identifier": "unshattered:hotm_pickobulus",
+      "max_level": 1
+    }
+  ]
+}
