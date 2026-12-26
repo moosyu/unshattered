@@ -4,6 +4,7 @@ import io.github.moosyu.commands.*;
 import io.github.moosyu.player.foraging.TreeCommand;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import static io.github.moosyu.Unshattered.MODID;

@@ -58,7 +58,7 @@ public class PerkGrids {
         Solver(int height, int width) {
             this.height = height;
             this.width = width;
-            this.grid = new SkillTree.Perk[height][width];
+            grid = new SkillTree.Perk[height][width];
         }
 
         private void add(SkillTree.Perk perk) {
@@ -125,29 +125,27 @@ public class PerkGrids {
         }
 
         private List<Cell> candidates(int index) {
-            List<Cell> placed = graph.get(order.get(index)).stream()
+            Identifier id = order.get(index);
+            List<Cell> placed = graph.get(id).stream()
                     .map(positions::get)
                     .filter(Objects::nonNull)
                     .toList();
             List<Cell> options = new ArrayList<>();
 
-            if (index == 0) {
-                for (int col = 0; col < width; col++) {
-                    options.add(new Cell(height - 1, col));
-                }
-
-                options.sort(Comparator.comparingInt(c -> Math.abs(c.col() - width / 2)));
-            } else if (placed.isEmpty()) {
+            if (placed.isEmpty()) {
                 for (int row = height - 1; row >= 0; row--) {
                     for (int col = 0; col < width; col++) {
                         options.add(new Cell(row, col));
                     }
                 }
+
+                options.sort(Comparator.comparingInt(cell -> Math.abs(cell.col() - width / 2)));
             } else {
                 options.addAll(placed.getFirst().around());
             }
 
-            options.removeIf(c -> !isFree(c) || !placed.stream().allMatch(c::touches));
+            int targetRow = height - perks.get(id).treeLevel();
+            options.removeIf(cell -> cell.row() != targetRow || !isFree(cell) || !placed.stream().allMatch(cell::touches));
             return options;
         }
 

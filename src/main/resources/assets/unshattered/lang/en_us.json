@@ -589,6 +589,19 @@
 
   "skills.message.unshattered.level_up": "SKILL LEVEL UP",
 
+  "skill_tree.name.unshattered.hotm_mining_speed": "Mining Speed",
+  "skill_tree.name.unshattered.hotm_mining_speed_boost": "Mining Speed Boost",
+  "skill_tree.name.unshattered.hotm_precision_mining": "Precision Mining",
+  "skill_tree.name.unshattered.hotm_mining_fortune": "Mining Fortune",
+  "skill_tree.name.unshattered.hotm_titanium_insanium": "Titanium Insanium",
+  "skill_tree.name.unshattered.hotm_pickobulus": "Pickobulus",
+  "skill_tree.name.unshattered.hotf_sweep": "Sweep",
+  "skill_tree.name.unshattered.hotf_damage_boost": "Damage Boost",
+  "skill_tree.name.unshattered.hotf_luck_of_the_forest": "Luck of the Forest",
+  "skill_tree.name.unshattered.hotf_foraging_fortune": "Foraging Fortune",
+  "skill_tree.name.unshattered.hotf_collector": "Collector",
+  "skill_tree.name.unshattered.hotf_axe_toss": "Axe Toss",
+
   "rarity.unshattered.common": "Common",
   "rarity.unshattered.uncommon": "Uncommon",
   "rarity.unshattered.rare": "Rare",
@@ -679,6 +692,7 @@
   "misc.messages.unshattered.wizardman_response_overworld": "You feel the slightest vibration from across time and space.",
   "misc.messages.unshattered.interact_cooldown": "You're interacting too fast! (This is on a 0.25s cooldown by the way, how did you pull this off)?",
   "misc.unshattered.experience": "Experience",
+  "misc.unshattered.level": "Level",
 
   "gui.title.unshattered.inventory": "Inventory",
   "gui.title.unshattered.crafting": "Crafting",
@@ -729,7 +743,6 @@
   "screen.unshattered.dialogue": "Dialogue",
   "screen.unshattered.skills": "Skills",
   "screen.unshattered.skills.progress": "Progress to",
-  "screen.unshattered.skills.level": "Level",
   "screen.unshattered.skills.rewards": "Rewards:",
   "screen.unshattered.pets": "Pets",
   "screen.unshattered.storage.page": "Page",
@@ -764,6 +777,8 @@
   "screen.unshattered.sack_of_sacks": "Sack of Sacks",
   "screen.unshattered.talisman.tiered_block": "You have another talisman of the same upgrade path already in your bag!",
   "screen.unshattered.sack.stored": "Stored",
+  "screen.unshattered.skill_tree.max_level": "Max level",
+  "screen.unshattered.skill_tree.exclusive_with": "Exclusive with",
 
   "widget.unshattered.narration.scroller": "Scroller Widget",
   "widget.unshattered.narration.shop_item": "Shop Item",

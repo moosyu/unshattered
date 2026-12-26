@@ -1,5 +1,7 @@
 package io.github.moosyu.util;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.moosyu.Unshattered;
 import io.github.moosyu.abilities.AbilityEvent;
 import io.github.moosyu.abilities.AbilityResult;
@@ -10,6 +12,7 @@ import io.github.moosyu.data.ItemCount;
 import io.github.moosyu.data.UnshatteredDataMaps;
 import io.github.moosyu.data.attachments.PlayerSkillsAttachment;
 import io.github.moosyu.data.attachments.PlayerStateAttachment;
+import io.github.moosyu.data.attachments.PowderAttachment;
 import io.github.moosyu.data.attachments.UnshatteredAttachments;
 import io.github.moosyu.data.components.ItemCharges;
 import io.github.moosyu.data.components.UnshatteredDataComponents;
@@ -24,6 +27,7 @@ import io.github.moosyu.entities.UnshatteredEntities;
 import io.github.moosyu.items.ItemType;
 import io.github.moosyu.items.SackItem;
 import io.github.moosyu.items.UnshatteredRarity;
+import io.netty.buffer.ByteBuf;
 import net.minecraft.client.gui.Font;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -32,6 +36,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -56,6 +62,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector2i;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -132,6 +139,33 @@ public final class UnshatteredUtils {
         MouseButton(int button) {
             this.button = button;
         }
+    }
+
+    public static final Vector2i[] CARDINAL_DIRECTIONS = {
+            new Vector2i(1, 0),
+            new Vector2i(-1, 0),
+            new Vector2i(0, 1),
+            new Vector2i(0, -1)
+    };
+
+    /**
+     * for tracking current amounts against lifetime amounts for spending
+     */
+    public record Amount(int current, int total) {
+        public static final Amount ZERO = new Amount(0, 0);
+
+        public static final Codec<Amount> CODEC = RecordCodecBuilder.create(instance ->
+                instance.group(
+                        Codec.INT.fieldOf("current").forGetter(Amount::current),
+                        Codec.INT.fieldOf("total").forGetter(Amount::total)
+                ).apply(instance, Amount::new)
+        );
+
+        public static final StreamCodec<ByteBuf, Amount> STREAM_CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Amount::current,
+                ByteBufCodecs.VAR_INT, Amount::total,
+                Amount::new
+        );
     }
 
     /**

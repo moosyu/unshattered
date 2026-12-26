@@ -14,6 +14,7 @@ import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.function.Supplier;
@@ -130,4 +131,11 @@ public final class UnshatteredAttachments {
                     .build()
     );
 
+    public static final Supplier<AttachmentType<SkillTreesAttachment>> PLAYER_SKILL_TREES = ATTACHMENT_TYPES.register("player_skill_trees", () ->
+            AttachmentType.builder(() -> new SkillTreesAttachment(new HashMap<>()))
+                    .serialize(SkillTreesAttachment.CODEC.fieldOf("skill_trees"))
+                    .sync(SkillTreesAttachment.STREAM_CODEC)
+                    .copyOnDeath()
+                    .build()
+    );
 }

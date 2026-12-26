@@ -8,7 +8,8 @@
       ],
       "identifier": "unshattered:hotf_sweep",
       "level_formula": "unshattered:hotf_sweep",
-      "max_level": 1
+      "max_level": 1,
+      "tree_level": 1
     },
     {
       "type": "forest_whispers",
@@ -20,7 +21,8 @@
       ],
       "identifier": "unshattered:hotf_damage_boost",
       "level_formula": "unshattered:hotf_sweep",
-      "max_level": 1
+      "max_level": 1,
+      "tree_level": 2
     },
     {
       "type": "forest_whispers",
@@ -30,7 +32,8 @@
       ],
       "identifier": "unshattered:hotf_luck_of_the_forest",
       "level_formula": "unshattered:hotf_luck_of_the_forest",
-      "max_level": 40
+      "max_level": 40,
+      "tree_level": 2
     },
     {
       "type": "forest_whispers",
@@ -40,7 +43,8 @@
       ],
       "identifier": "unshattered:hotf_foraging_fortune",
       "level_formula": "unshattered:hotf_foraging_fortune",
-      "max_level": 50
+      "max_level": 50,
+      "tree_level": 2
     },
     {
       "type": "forest_whispers",
@@ -50,7 +54,8 @@
       ],
       "identifier": "unshattered:hotf_collector",
       "level_formula": "unshattered:hotf_collector",
-      "max_level": 50
+      "max_level": 50,
+      "tree_level": 2
     },
     {
       "type": "forest_whispers",
@@ -61,7 +66,8 @@
         "unshattered:hotf_damage_boost"
       ],
       "identifier": "unshattered:hotf_axe_toss",
-      "max_level": 1
+      "max_level": 1,
+      "tree_level": 2
     }
   ]
 }

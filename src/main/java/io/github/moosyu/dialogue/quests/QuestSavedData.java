@@ -134,16 +134,16 @@ public final class QuestSavedData extends SavedData {
         return true;
     }
 
-    private record SavedQuest(Optional<Identifier> questIdentifier, Optional<QuestStages> stages) {
+    private record SavedQuest(Identifier questIdentifier, Optional<QuestStages> stages) {
         private static final Codec<SavedQuest> CODEC = RecordCodecBuilder.create(instance ->
                 instance.group(
-                        Identifier.CODEC.optionalFieldOf("quest_identifier").forGetter(SavedQuest::questIdentifier),
+                        Identifier.CODEC.fieldOf("quest_identifier").forGetter(SavedQuest::questIdentifier),
                         QuestStages.CODEC.optionalFieldOf("stages").forGetter(SavedQuest::stages)
                 ).apply(instance, SavedQuest::new)
         );
 
         private static SavedQuest fromEntry(Map.Entry<Identifier, QuestStages> entry) {
-            return new SavedQuest(Optional.of(entry.getKey()), Optional.of(entry.getValue()));
+            return new SavedQuest(entry.getKey(), Optional.of(entry.getValue()));
         }
     }
 
@@ -151,8 +151,8 @@ public final class QuestSavedData extends SavedData {
         QuestSavedData data = new QuestSavedData();
 
         list.forEach(savedQuest -> {
-            if (savedQuest.questIdentifier().isPresent() && savedQuest.stages().isPresent()) {
-                data.quests.put(savedQuest.questIdentifier().get(), savedQuest.stages().get());
+            if (savedQuest.stages().isPresent()) {
+                data.quests.put(savedQuest.questIdentifier(), savedQuest.stages().get());
             }
         });
 

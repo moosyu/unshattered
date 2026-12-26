@@ -104,7 +104,7 @@ public class SkillsScreen extends SimpleScreen {
 
                 tooltip.add(Component.translatable("screen.unshattered.skills.progress").withColor(UnshatteredUtils.GRAY)
                         .append(Component.literal(" "))
-                        .append(Component.translatable("screen.unshattered.skills.level"))
+                        .append(Component.translatable("misc.unshattered.level"))
                         .append(Component.literal(" "))
                         .append(Component.literal(UnshatteredUtils.convertTextToRomanNumeral(currentLevel + 1)))
                         .append(Component.literal(" "))
@@ -117,7 +117,7 @@ public class SkillsScreen extends SimpleScreen {
 
                 tooltip.add(Component.empty());
 
-                tooltip.add(Component.translatable("screen.unshattered.skills.level").withColor(UnshatteredUtils.YELLOW)
+                tooltip.add(Component.translatable("misc.unshattered.level").withColor(UnshatteredUtils.YELLOW)
                         .append(Component.literal(" "))
                         .append(Component.literal(UnshatteredUtils.convertTextToRomanNumeral(currentLevel + 1)))
                         .append(Component.literal(" "))

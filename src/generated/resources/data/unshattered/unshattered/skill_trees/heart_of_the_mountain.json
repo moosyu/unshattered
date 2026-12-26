@@ -8,7 +8,8 @@
       ],
       "identifier": "unshattered:hotm_mining_speed",
       "level_formula": "unshattered:hotm_mining_speed",
-      "max_level": 50
+      "max_level": 50,
+      "tree_level": 1
     },
     {
       "type": "mithril_powder",
@@ -19,7 +20,8 @@
         "unshattered:hotm_pickobulus"
       ],
       "identifier": "unshattered:hotm_mining_speed_boost",
-      "max_level": 1
+      "max_level": 1,
+      "tree_level": 2
     },
     {
       "type": "mithril_powder",
@@ -28,7 +30,8 @@
         "unshattered:hotm_mining_fortune"
       ],
       "identifier": "unshattered:hotm_precision_mining",
-      "max_level": 1
+      "max_level": 1,
+      "tree_level": 2
     },
     {
       "type": "mithril_powder",
@@ -38,7 +41,8 @@
       ],
       "identifier": "unshattered:hotm_mining_fortune",
       "level_formula": "unshattered:hotm_mining_fortune",
-      "max_level": 50
+      "max_level": 50,
+      "tree_level": 2
     },
     {
       "type": "mithril_powder",
@@ -48,7 +52,8 @@
       ],
       "identifier": "unshattered:hotm_titanium_insanium",
       "level_formula": "unshattered:hotm_titanium_insanium",
-      "max_level": 50
+      "max_level": 50,
+      "tree_level": 2
     },
     {
       "type": "mithril_powder",
@@ -59,7 +64,8 @@
         "unshattered:hotm_mining_speed_boost"
       ],
       "identifier": "unshattered:hotm_pickobulus",
-      "max_level": 1
+      "max_level": 1,
+      "tree_level": 2
     }
   ]
 }
