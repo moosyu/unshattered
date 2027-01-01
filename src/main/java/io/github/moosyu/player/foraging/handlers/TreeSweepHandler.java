@@ -1,10 +1,7 @@
 package io.github.moosyu.player.foraging.handlers;
 
 import io.github.moosyu.abilities.*;
-import io.github.moosyu.data.attachments.PlayerSkillsAttachment;
 import io.github.moosyu.attributes.UnshatteredAttributeValue;
-import io.github.moosyu.data.UnshatteredDataMaps;
-import io.github.moosyu.data.drops.BlockBreakData;
 import io.github.moosyu.data.regen.RegenSavedData;
 import io.github.moosyu.player.foraging.TreeDefinition;
 import io.github.moosyu.player.foraging.TreeIndex;
@@ -27,7 +24,6 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import java.util.*;
 
 import static io.github.moosyu.Unshattered.MODID;
-import static io.github.moosyu.data.attachments.UnshatteredAttachments.PLAYER_SKILLS;
 
 // shouldnt need to check if serverside as this will being run from BlockBreakHandler which already had that check
 @EventBusSubscriber(modid = MODID)
@@ -87,21 +83,10 @@ public class TreeSweepHandler {
 
             try (AbilityScope _ = AbilityScope.open(serverPlayer, AbilityTriggerType.TREE_BREAK_INSTANCE_FINISH, event);
                  AbilityScope _ = AbilityScope.open(serverPlayer, AbilityTriggerType.PLAYER_BREAK_SWEEP_BLOCK, event)) {
-                PlayerSkillsAttachment skills = player.getData(PLAYER_SKILLS.get());
-                float expReward = 0.0f;
-
                 // only reward the blocks that actually broke, the tree may have locked itself partway through the sweep
                 for (BreakTask current : brokenTasks) {
                     UnshatteredUtils.addBlockBrokenResultToInventory(current.state().typeHolder(), player, UnshatteredAttributeValue.FORAGING_FORTUNE);
-
-                    BlockBreakData blockBreakData = current.state().getData(UnshatteredDataMaps.BLOCK_BREAK_DATA);
-                    if (blockBreakData != null) {
-                        expReward += blockBreakData.expAmount();
-                    }
                 }
-
-                skills.addExp(PlayerSkillsAttachment.Skill.FORAGING, expReward, player);
-                player.syncData(PLAYER_SKILLS);
             }
         }
     }
@@ -123,7 +108,6 @@ public class TreeSweepHandler {
             return;
         }
 
-        PlayerSkillsAttachment skills = player.getData(PLAYER_SKILLS.get());
         BlockState startBlock = level.getBlockState(startPos);
         ItemStack tool = player.getMainHandItem();
 
@@ -137,13 +121,6 @@ public class TreeSweepHandler {
             AbilityEvent event = new AbilityEvent.BlockBreak(player, startBlock, tool, 1);
 
             try (AbilityScope _ = AbilityScope.open(serverPlayer, AbilityTriggerType.PLAYER_BREAK_SWEEP_BLOCK, event)) {
-                BlockBreakData blockBreakData = startBlock.getData(UnshatteredDataMaps.BLOCK_BREAK_DATA);
-
-                if (blockBreakData != null && blockBreakData.expAmount() > 0.0f) {
-                    skills.addExp(PlayerSkillsAttachment.Skill.FORAGING, blockBreakData.expAmount(), player);
-                    player.syncData(PLAYER_SKILLS);
-                }
-
                 UnshatteredUtils.addBlockBrokenResultToInventory(startBlock.typeHolder(), player, UnshatteredAttributeValue.FORAGING_FORTUNE);
             }
 

@@ -22,6 +22,7 @@ public record PlayerForgeSlotsAttachment(int availableSlots, List<ForgeSlot> slo
         for (int i = 0; i < MAX_SLOTS; i++) {
             fixed.add(i < slots.size() ? slots.get(i) : ForgeSlot.EMPTY_SLOT);
         }
+
         slots = List.copyOf(fixed);
         availableSlots = Math.min(availableSlots, MAX_SLOTS);
     }

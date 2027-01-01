@@ -1,6 +1,7 @@
 package io.github.moosyu.commands.handlers;
 
-import io.github.moosyu.commands.HOTMCommand;
+import io.github.moosyu.player.skills.commands.HOTFCommand;
+import io.github.moosyu.player.skills.commands.HOTMCommand;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -13,5 +14,6 @@ public class ClientCommandsHandler {
     @SubscribeEvent
     public static void onRegisterCommands(RegisterClientCommandsEvent event) {
         HOTMCommand.register(event.getDispatcher());
+        HOTFCommand.register(event.getDispatcher());
     }
 }

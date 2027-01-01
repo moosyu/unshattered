@@ -1,16 +1,28 @@
 package io.github.moosyu.gui.screens;
 
-import io.github.moosyu.data.attachments.SkillTreesAttachment;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import io.github.moosyu.data.attachments.PlayerPowderAttachment;
+import io.github.moosyu.data.attachments.PlayerSkillTreesAttachment;
 import io.github.moosyu.data.attachments.UnshatteredAttachments;
+import io.github.moosyu.data.drops.DropData;
+import io.github.moosyu.data.handlers.DataPackRegistryHandler;
+import io.github.moosyu.gui.components.tabs.SkillTreeTabs;
+import io.github.moosyu.gui.components.tabs.TabBar;
+import io.github.moosyu.gui.components.tabs.UnshatteredTabs;
+import io.github.moosyu.packets.AttemptBuyPerkPacket;
 import io.github.moosyu.player.skills.PerkGrids;
 import io.github.moosyu.player.skills.SkillTree;
 import io.github.moosyu.util.UnshatteredUtils;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.joml.Vector2i;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -25,18 +37,20 @@ public class SkillTreeScreen extends SimpleScreen {
     private static final int BAR_THICKNESS = 5;
     private static final int BAR_X = 13;
     private static final int GRID_X = 23;
-    private static final int GRID_BOTTOM = 153;
+    private static final int GRID_MARGIN = 13;
     private static final int CELL = 20;
     private static final int NODE = 16;
     private static final int PAD = (CELL - NODE) / 2;
-    private static final int MAX_VISIBLE_ROWS = 7;
-    private static final int LINK_UNBOUGHT_COLOUR = 0xFFC6C6C6;
-    private static final int LINK_BOUGHT_COLOUR = 0xFFFFE600;
+    private static final int PANEL_TOP_HEIGHT = 7;
+    private static final int PANEL_BOTTOM_HEIGHT = 7;
+    private static final int PANEL_MIDDLE_V = 80;
+    private static final int PANEL_BOTTOM_V = 159;
 
     private final Identifier treeId;
     private final DoubleSupplier progress;
+    private final TabBar tabBar;
+    private final @Nullable SkillTree skillTree;
     private SkillTree.Perk[][] grid;
-    private int scroll;
 
     public SkillTreeScreen(Component title, Identifier treeId) {
         this(title, treeId, () -> 0);
@@ -46,18 +60,41 @@ public class SkillTreeScreen extends SimpleScreen {
         super(title, 176, 166, "textures/gui/empty_screen.png");
         this.treeId = treeId;
         this.progress = progress;
+
+        UnshatteredTabs.UnshatteredTab[] tabs = SkillTreeTabs.forTree(treeId);
+        UnshatteredTabs.UnshatteredTab selected = tabs.length > 0 ? tabs[0] : null;
+        tabBar = new TabBar(tabs, selected, TabBar.GENERIC_OFFSET_TOP, TabBar.GENERIC_OFFSET_BOTTOM);
+        Player player = getMinecraft().player;
+        skillTree = player == null ? null : player.registryAccess().lookupOrThrow(DataPackRegistryHandler.SKILL_TREES_REGISTRY_KEY).getValue(treeId);
     }
 
     @Override
     protected void init() {
-        super.init();
         grid = PerkGrids.getGrid(minecraft.level, treeId);
-        scroll = Math.clamp(scroll, 0, maxScroll());
+        imageHeight = grid.length * CELL + GRID_MARGIN * 2;
+        super.init();
+        tabBar.init(backgroundTopLeft.x, backgroundTopLeft.y, this::addRenderableWidget);
+    }
+
+    @Override
+    public void extractBackground(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        extractTransparentBackground(graphics);
+
+        int x = backgroundTopLeft.x;
+        int y = backgroundTopLeft.y;
+        int middleHeight = imageHeight - PANEL_TOP_HEIGHT - PANEL_BOTTOM_HEIGHT;
+
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, imageWidth, PANEL_TOP_HEIGHT, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y + PANEL_TOP_HEIGHT, 0, PANEL_MIDDLE_V,
+                imageWidth, middleHeight, imageWidth, 1, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y + imageHeight - PANEL_BOTTOM_HEIGHT, 0, PANEL_BOTTOM_V,
+                imageWidth, PANEL_BOTTOM_HEIGHT, 256, 256);
     }
 
     @Override
     public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        tabBar.displayIcons(graphics, mouseX, mouseY);
 
         int hoveredLevel = hoveredLevel(mouseX, mouseY);
         if (hoveredLevel >= 0) {
@@ -66,11 +103,11 @@ public class SkillTreeScreen extends SimpleScreen {
                     backgroundTopLeft.x + GRID_X + grid[0].length * CELL, y + CELL, 0x22FFFFFF);
         }
 
-        int length = visibleRows() * CELL;
+        int length = grid.length * CELL;
         int x = backgroundTopLeft.x + BAR_X;
-        int bottom = backgroundTopLeft.y + GRID_BOTTOM;
+        int bottom = backgroundTopLeft.y + imageHeight - GRID_MARGIN;
 
-        double visibleProgress = Math.clamp(progress.getAsDouble() - scroll, 0, visibleRows());
+        double visibleProgress = Math.clamp(progress.getAsDouble(), 0, grid.length);
         int filled = (int) Math.round(visibleProgress * CELL);
 
         graphics.pose().pushMatrix();
@@ -80,7 +117,7 @@ public class SkillTreeScreen extends SimpleScreen {
         blitBar(graphics, BAR_PROGRESS, length, filled);
         graphics.pose().popMatrix();
 
-        for (int i = 1; i < visibleRows(); i++) {
+        for (int i = 1; i < grid.length; i++) {
             graphics.fill(x, bottom - i * CELL, x + BAR_THICKNESS, bottom - i * CELL + 1, 0xFF000000);
         }
 
@@ -93,12 +130,14 @@ public class SkillTreeScreen extends SimpleScreen {
             return;
         }
 
-        SkillTreesAttachment.TreeData treeData = player.getData(UnshatteredAttachments.PLAYER_SKILL_TREES.get()).amounts.get(treeId);
-        HashMap<Identifier, Integer> purchased = treeData == null ? new HashMap<>() : treeData.purchasedPerks;
+        PlayerSkillTreesAttachment skillTreesAttachment = player.getData(UnshatteredAttachments.PLAYER_SKILL_TREES.get());
+        PlayerPowderAttachment powderAttachment = player.getData(UnshatteredAttachments.PLAYER_POWDER.get());
+        PlayerSkillTreesAttachment.TreeData treeData = skillTreesAttachment.getOrCreateTreeData(treeId);
+        HashMap<Identifier, Integer> purchased = treeData.purchasedPerks;
 
         SkillTree.Perk hovered = null;
 
-        for (int level = scroll; level < scroll + visibleRows(); level++) {
+        for (int level = 0; level < grid.length; level++) {
             int row = grid.length - 1 - level;
             int y = rowY(level) + PAD;
 
@@ -140,33 +179,182 @@ public class SkillTreeScreen extends SimpleScreen {
                     // this actually only draws half and the other half is drawn by the connecting next perk node so both should be checked
                     boolean bought = purchased.containsKey(perk.identifier()) && purchased.containsKey(perkOffset.identifier());
 
-                    graphics.fill(lineX, lineY, lineX + lineWidth, lineY + lineHeight, bought ? LINK_BOUGHT_COLOUR : LINK_UNBOUGHT_COLOUR);
+                    graphics.fill(lineX, lineY, lineX + lineWidth, lineY + lineHeight, bought ? UnshatteredUtils.GOLD : UnshatteredUtils.DARK_GRAY);
                 }
             }
         }
 
         if (hovered != null) {
-            List<Component> lines = new ArrayList<>();
-            lines.add(hovered.name());
+            graphics.requestCursor(CursorTypes.POINTING_HAND);
 
-            lines.add(Component.translatable("misc.unshattered.level").withStyle(ChatFormatting.GRAY).append(": " + purchased.getOrDefault(hovered.identifier(), 0) + "/" + hovered.maxLevel()));
-            hovered.exclusiveOf().ifPresent(others -> others.forEach(other -> lines.add(Component.translatable("screen.unshattered.skill_tree.exclusive_with")
-                    .withStyle(ChatFormatting.RED)
-                    .append(" ")
-                    .append(SkillTree.Perk.name(other))
-            )));
+            int currentLevel = purchased.getOrDefault(hovered.identifier(), 0);
+            List<Component> lines = new ArrayList<>();
+            MutableComponent title = hovered.name().copy();
+            lines.add(title);
+
+            lines.add(Component.translatable("misc.unshattered.level").withColor(UnshatteredUtils.GRAY).append(": ").append(Component.literal(currentLevel + "/" + hovered.maxLevel()).withColor(UnshatteredUtils.DARK_GRAY)));
+
+            if (treeData.purchasedPerks.get(hovered.identifier()) < hovered.maxLevel()) {
+                lines.add(Component.empty());
+                lines.add(Component.translatable("misc.unshattered.cost").withColor(UnshatteredUtils.GRAY));
+            }
+
+            if (currentLevel == 0) {
+                String tokenId = "skill_tree.token.name." + treeId.getNamespace() + "." + treeId.getPath() + ".token";
+                int tokenColour = skillTree == null ? UnshatteredUtils.GRAY : skillTree.colour();
+
+                title.withColor(UnshatteredUtils.RED);
+
+                lines.add(Component.literal("1 ").withColor(tokenColour).append(Component.translatable(tokenId)));
+
+                if (treeData.tokens.current() == 0) {
+                    lines.add(Component.empty());
+                    lines.add(Component.translatable("screen.unshattered.skill_tree.not_enough").withColor(UnshatteredUtils.RED).append(" ")
+                            .append(Component.translatable(tokenId + "." + "plural").withColor(tokenColour))
+                            .withColor(UnshatteredUtils.RED)
+                            .append(Component.literal("!")).withColor(UnshatteredUtils.RED)
+                    );
+                } else {
+                    boolean hasConnection = false;
+
+                    for (Identifier connection : hovered.connections()) {
+                        if (treeData.purchasedPerks.containsKey(connection)) {
+                            hasConnection = true;
+                            break;
+                        }
+                    }
+
+                    if (!hasConnection) {
+                        lines.add(Component.translatable("screen.unshattered.skill_tree.requires").withColor(UnshatteredUtils.RED)
+                                .append(" ")
+                                .append(ComponentUtils.formatList(hovered.connections(), Component.literal("/"), SkillTree.Perk::name))
+                        );
+                    }
+                }
+
+            } else if (currentLevel < hovered.maxLevel()) {
+                int nextLevelPrice = hovered.levelFormula().map(formula -> formula.priceFor(currentLevel + 1)).orElse(0);
+                MutableComponent powderName = Component.translatable("skill_tree.powder." + treeId.getNamespace() + "." + hovered.type().name().toLowerCase(Locale.ROOT));
+
+                title.withColor(UnshatteredUtils.YELLOW);
+
+                lines.add(Component.literal(String.format("%,d", nextLevelPrice)).withColor(hovered.type().colour)
+                        .append(" ")
+                        .append(powderName)
+                );
+
+                if (powderAttachment.getCurrent(hovered.type()) < nextLevelPrice) {
+                    lines.add(Component.empty());
+                    lines.add(Component.translatable("screen.unshattered.skill_tree.not_enough").withColor(UnshatteredUtils.RED)
+                            .append(" ")
+                            .append(powderName.withColor(hovered.type().colour))
+                            .append("!")
+                    );
+                }
+            } else {
+                title.withColor(UnshatteredUtils.GREEN);
+            }
+
+            hovered.exclusiveOf().ifPresent(others -> others.forEach(other -> {
+                lines.add(Component.empty());
+
+                lines.add(Component.translatable("screen.unshattered.skill_tree.exclusive_with")
+                        .withColor(UnshatteredUtils.RED)
+                        .append(" ")
+                        .append(SkillTree.Perk.name(other))
+                );
+            }));
 
             graphics.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY);
         }
 
         if (hoveredLevel >= 0) {
-            int percent = (int) (Math.clamp(progress.getAsDouble() - hoveredLevel, 0, 1) * 100);
-            graphics.setComponentTooltipForNextFrame(font, List.of(
-                    Component.translatable("misc.unshattered.level")
-                            .append(" " + (hoveredLevel + 1)),
-                    Component.literal(percent + "%").withStyle(ChatFormatting.GREEN)
-            ), mouseX, mouseY);
+            double percent = (progress.getAsDouble() - hoveredLevel) * 100;
+            Component progressComponent;
+            int tierColour;
+
+            if (percent >= 100) {
+                tierColour = UnshatteredUtils.GREEN;
+                progressComponent = Component.empty();
+            } else if (percent >= 0) {
+                tierColour = UnshatteredUtils.YELLOW;
+                progressComponent = Component.translatable("misc.unshattered.progress").withColor(UnshatteredUtils.DARK_GRAY)
+                        .append(": ").withColor(UnshatteredUtils.GRAY)
+                        .append(Component.literal(UnshatteredUtils.oneDecimalFormat.format(Math.clamp(percent, 0, 100)) + "%").withColor(UnshatteredUtils.YELLOW));
+            } else {
+                tierColour = UnshatteredUtils.RED;
+                progressComponent = Component.empty();
+            }
+
+            List<Component> lines = new ArrayList<>();
+            lines.add(Component.translatable("misc.unshattered.tier").withColor(tierColour).append(" " + (hoveredLevel + 1)));
+            lines.add(Component.empty());
+            if (!progressComponent.equals(Component.empty())) {
+                lines.add(progressComponent);
+                lines.add(Component.empty());
+            }
+            lines.add(Component.translatable("misc.unshattered.rewards").withColor(UnshatteredUtils.GRAY));
+
+            if (skillTree != null && hoveredLevel < skillTree.rewards().length) {
+                SkillTree.SkillTreeReward reward = skillTree.rewards()[hoveredLevel];
+                Component rewardBase = Component.literal("+").withColor(UnshatteredUtils.DARK_GRAY);
+
+                for (DropData dropData : reward.dropData()) {
+                    Component rewardComponent = skillTree.getRewardComponent(treeId, dropData);
+                    if (rewardComponent != null) {
+                        lines.add(rewardBase.copy().append(rewardComponent));
+                    }
+                }
+
+                for (Component extraReward : reward.extraRewards()) {
+                    lines.add(rewardBase.copy().append(extraReward ));
+                }
+            }
+
+            graphics.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY);
         }
+    }
+
+    @Override
+    public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean doubleClick) {
+        if (super.mouseClicked(event, doubleClick)) {
+            return true;
+        }
+
+        if (event.button() == 0) {
+            SkillTree.Perk perk = perkAt((int) event.x(), (int) event.y());
+            if (perk != null) {
+                ClientPacketDistributor.sendToServer(new AttemptBuyPerkPacket(treeId, perk.identifier()));
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private SkillTree.@Nullable Perk perkAt(int mouseX, int mouseY) {
+        if (grid == null) {
+            return null;
+        }
+
+        for (int level = 0; level < grid.length; level++) {
+            int row = grid.length - 1 - level;
+            int y = rowY(level) + PAD;
+
+            for (int col = 0; col < grid[row].length; col++) {
+                SkillTree.Perk perk = grid[row][col];
+                if (perk == null) {
+                    continue;
+                }
+
+                int perkX = backgroundTopLeft.x + GRID_X + col * CELL + PAD;
+                if (mouseX >= perkX && mouseX < perkX + NODE && mouseY >= y && mouseY < y + NODE) {
+                    return perk;
+                }
+            }
+        }
+
+        return null;
     }
 
     private void blitBar(GuiGraphicsExtractor graphics, Identifier sprite, int length, int amount) {
@@ -191,16 +379,8 @@ public class SkillTreeScreen extends SimpleScreen {
         return grid[row][col];
     }
 
-    private int visibleRows() {
-        return Math.min(grid.length, MAX_VISIBLE_ROWS);
-    }
-
-    private int maxScroll() {
-        return grid.length - visibleRows();
-    }
-
     private int rowY(int level) {
-        return backgroundTopLeft.y + GRID_BOTTOM - (level - scroll + 1) * CELL;
+        return backgroundTopLeft.y + imageHeight - GRID_MARGIN - (level + 1) * CELL;
     }
 
     private int hoveredLevel(int mouseX, int mouseY) {
@@ -209,18 +389,12 @@ public class SkillTreeScreen extends SimpleScreen {
             return -1;
         }
 
-        for (int level = scroll; level < scroll + visibleRows(); level++) {
+        for (int level = 0; level < grid.length; level++) {
             if (mouseY >= rowY(level) && mouseY < rowY(level) + CELL) {
                 return level;
             }
         }
 
         return -1;
-    }
-
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        scroll = Math.clamp(scroll + (int) Math.signum(scrollY), 0, maxScroll());
-        return true;
     }
 }

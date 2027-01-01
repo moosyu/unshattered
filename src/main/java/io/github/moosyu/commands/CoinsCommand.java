@@ -10,6 +10,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 
 public class CoinsCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -28,13 +29,14 @@ public class CoinsCommand {
                                     return 1;
                                 })
                         )
-                ).then(Commands.literal("get").executes(context -> {
+                ).requires(source -> source.getEntity() instanceof Player player && player.isCreative())
+                .then(Commands.literal("get").executes(context -> {
                     ServerPlayer player = context.getSource().getPlayerOrException();
                     PlayerCurrencyAttachment coins = player.getData(UnshatteredAttachments.PLAYER_CURRENCY.get());
                     context.getSource().sendSuccess(() -> Component.literal("coins are " + coins), false);
 
                     return 1;
-                }))
+                })).requires(source -> source.getEntity() instanceof Player player && player.isCreative())
         );
     }
 }

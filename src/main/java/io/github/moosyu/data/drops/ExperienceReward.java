@@ -24,6 +24,7 @@ public record ExperienceReward(PlayerSkillsAttachment.Skill skill, float experie
     public float grant(ServerPlayer player, RandomSource random, @Nullable Double fortuneAmount, float modifiedPercentage) {
         PlayerSkillsAttachment skills = player.getData(UnshatteredAttachments.PLAYER_SKILLS.get());
         skills.addExp(skill, experienceAmount * modifiedPercentage, player);
+        player.syncData(UnshatteredAttachments.PLAYER_SKILLS);
 
         return experienceAmount;
     }

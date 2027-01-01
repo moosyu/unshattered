@@ -1,9 +1,9 @@
 package io.github.moosyu.gui.components.tabs;
 
 import io.github.moosyu.gui.components.SoundlessImageButton;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public final class TabBar {
-    private record PlacedTab(UnshatteredTabs.UnshatteredTab unshatteredTab, int x, int y, int iconYOffset) {}
+    private record PlacedTab(UnshatteredTabs.UnshatteredTab unshatteredTab, int x, int y, int height, int iconYOffset) {}
 
     public static final int GENERIC_OFFSET_TOP = -26;
     public static final int GENERIC_OFFSET_BOTTOM = 166;
@@ -51,27 +51,36 @@ public final class TabBar {
                 y += tab == selected ? 2 : 0;
             }
 
+            int height = tab == selected ? TAB_SIZE + 2 : TAB_SIZE;
             SoundlessImageButton button = new SoundlessImageButton(x,
                     y,
                     TAB_SIZE,
-                    tab == selected ? TAB_SIZE + 2 : TAB_SIZE,
+                    height,
                     tabSprites(flipped, (i % 6 == 0) ? 1 : 2),
                     _ -> tab.onClick().run()
             );
+
             button.active = tab != selected;
-            button.setTooltip(Tooltip.create(tab.tooltip()));
             add.accept(button);
 
-            placedTabs.add(new PlacedTab(tab, x, y, flipped ? 3 : 8));
+            placedTabs.add(new PlacedTab(tab, x, y, height, flipped ? 3 : 8));
         }
     }
 
     /**
      * needs to be called after super.extractRenderState
      */
-    public void displayIcons(GuiGraphicsExtractor graphics) {
+    public void displayIcons(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         for (PlacedTab placedTab : placedTabs) {
             placedTab.unshatteredTab().icon().render(graphics, placedTab.x() + 5, placedTab.y() + placedTab.iconYOffset());
+        }
+
+        for (PlacedTab placedTab : placedTabs) {
+            if (mouseX >= placedTab.x() && mouseX < placedTab.x() + TAB_SIZE
+                    && mouseY >= placedTab.y() && mouseY < placedTab.y() + placedTab.height()) {
+                graphics.setTooltipForNextFrame(Minecraft.getInstance().font, placedTab.unshatteredTab().tooltip(), mouseX, mouseY);
+                break;
+            }
         }
     }
 

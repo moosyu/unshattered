@@ -11,6 +11,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 
 public class FlagsCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -31,7 +32,7 @@ public class FlagsCommand {
                                     return 1;
                                 })
                         )
-                )
+                ).requires(source -> source.getEntity() instanceof Player player && player.isCreative())
                 .then(Commands.literal("remove")
                         .then(Commands.argument("flag", StringArgumentType.word())
                                 .executes(context -> {
@@ -48,7 +49,7 @@ public class FlagsCommand {
                                     return 1;
                                 })
                         )
-                )
+                ).requires(source -> source.getEntity() instanceof Player player && player.isCreative())
                 .then(Commands.literal("reset")
                         .executes(context -> {
                             ServerPlayer player = context.getSource().getPlayer();
@@ -62,7 +63,7 @@ public class FlagsCommand {
 
                             return 1;
                         })
-                )
+                ).requires(source -> source.getEntity() instanceof Player player && player.isCreative())
                 .then(Commands.literal("get")
                         .executes(context -> {
                             ServerPlayer player = context.getSource().getPlayer();
@@ -77,7 +78,7 @@ public class FlagsCommand {
 
                             return 1;
                         })
-                )
+                ).requires(source -> source.getEntity() instanceof Player player && player.isCreative())
         );
     }
 }

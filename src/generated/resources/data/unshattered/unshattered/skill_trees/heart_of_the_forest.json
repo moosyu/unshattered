@@ -1,5 +1,6 @@
 {
-  "levels": 2,
+  "colour": -11141291,
+  "levels": 5,
   "perks": [
     {
       "type": "forest_whispers",
@@ -7,7 +8,7 @@
         "unshattered:hotf_foraging_fortune"
       ],
       "identifier": "unshattered:hotf_sweep",
-      "level_formula": "unshattered:hotf_sweep",
+      "level_formula": "unshattered:sweep",
       "max_level": 1,
       "tree_level": 1
     },
@@ -20,7 +21,7 @@
         "unshattered:hotf_axe_toss"
       ],
       "identifier": "unshattered:hotf_damage_boost",
-      "level_formula": "unshattered:hotf_sweep",
+      "level_formula": "unshattered:sweep",
       "max_level": 1,
       "tree_level": 2
     },
@@ -31,7 +32,7 @@
         "unshattered:hotf_foraging_fortune"
       ],
       "identifier": "unshattered:hotf_luck_of_the_forest",
-      "level_formula": "unshattered:hotf_luck_of_the_forest",
+      "level_formula": "unshattered:luck_of_the_forest",
       "max_level": 40,
       "tree_level": 2
     },
@@ -42,7 +43,7 @@
         "unshattered:hotf_luck_of_the_forest"
       ],
       "identifier": "unshattered:hotf_foraging_fortune",
-      "level_formula": "unshattered:hotf_foraging_fortune",
+      "level_formula": "unshattered:foraging_fortune",
       "max_level": 50,
       "tree_level": 2
     },
@@ -53,7 +54,7 @@
         "unshattered:hotf_axe_toss"
       ],
       "identifier": "unshattered:hotf_collector",
-      "level_formula": "unshattered:hotf_collector",
+      "level_formula": "unshattered:collector",
       "max_level": 50,
       "tree_level": 2
     },
@@ -68,6 +69,184 @@
       "identifier": "unshattered:hotf_axe_toss",
       "max_level": 1,
       "tree_level": 2
+    },
+    {
+      "type": "forest_whispers",
+      "connections": [
+        "unshattered:hotf_damage_boost",
+        "unshattered:hotf_lottery"
+      ],
+      "identifier": "unshattered:hotf_deep_waters",
+      "level_formula": "unshattered:deep_waters",
+      "max_level": 50,
+      "tree_level": 3
+    },
+    {
+      "type": "forest_whispers",
+      "connections": [
+        "unshattered:hotf_foraging_fortune",
+        "unshattered:hotf_iron_lungs"
+      ],
+      "identifier": "unshattered:hotf_hunters_luck",
+      "max_level": 50,
+      "tree_level": 3
+    },
+    {
+      "type": "forest_whispers",
+      "connections": [
+        "unshattered:hotf_precision_cutting",
+        "unshattered:hotf_axe_toss"
+      ],
+      "identifier": "unshattered:hotf_galateas_might",
+      "max_level": 50,
+      "tree_level": 3
+    },
+    {
+      "type": "forest_whispers",
+      "connections": [
+        "unshattered:hotf_foraging_madness",
+        "unshattered:hotf_deep_waters",
+        "unshattered:hotf_forest_fisher"
+      ],
+      "identifier": "unshattered:hotf_lottery",
+      "max_level": 1,
+      "tree_level": 4
+    },
+    {
+      "type": "forest_whispers",
+      "connections": [
+        "unshattered:hotf_lottery",
+        "unshattered:hotf_iron_lungs"
+      ],
+      "identifier": "unshattered:hotf_foraging_madness",
+      "max_level": 1,
+      "tree_level": 4
+    },
+    {
+      "type": "forest_whispers",
+      "connections": [
+        "unshattered:hotf_foraging_madness",
+        "unshattered:hotf_pith_of_the_forest",
+        "unshattered:hotf_hunters_luck",
+        "unshattered:hotf_efficient_forager"
+      ],
+      "identifier": "unshattered:hotf_iron_lungs",
+      "level_formula": "unshattered:iron_lungs",
+      "max_level": 50,
+      "tree_level": 4
+    },
+    {
+      "type": "forest_whispers",
+      "connections": [
+        "unshattered:hotf_precision_cutting",
+        "unshattered:hotf_iron_lungs"
+      ],
+      "identifier": "unshattered:hotf_efficient_forager",
+      "level_formula": "unshattered:efficient_forager",
+      "max_level": 100,
+      "tree_level": 4
+    },
+    {
+      "type": "forest_whispers",
+      "connections": [
+        "unshattered:hotf_galateas_might",
+        "unshattered:hotf_efficient_forager",
+        "unshattered:hotf_speed_boost"
+      ],
+      "identifier": "unshattered:hotf_precision_cutting",
+      "max_level": 1,
+      "tree_level": 4
+    },
+    {
+      "type": "forest_whispers",
+      "connections": [
+        "unshattered:hotf_lottery"
+      ],
+      "identifier": "unshattered:hotf_forest_fisher",
+      "level_formula": "unshattered:forest_fisher",
+      "max_level": 40,
+      "tree_level": 5
+    },
+    {
+      "type": "forest_whispers",
+      "connections": [
+        "unshattered:hotf_iron_lungs"
+      ],
+      "identifier": "unshattered:hotf_pith_of_the_forest",
+      "max_level": 5,
+      "tree_level": 5
+    },
+    {
+      "type": "forest_whispers",
+      "connections": [
+        "unshattered:hotf_precision_cutting"
+      ],
+      "identifier": "unshattered:hotf_speed_boost",
+      "level_formula": "unshattered:speed_boost",
+      "max_level": 50,
+      "tree_level": 5
+    }
+  ],
+  "rewards": [
+    {
+      "drop_data": [
+        {
+          "reward": {
+            "type": "tokens",
+            "amount": 1,
+            "tree_identifier": "unshattered:heart_of_the_forest"
+          }
+        }
+      ],
+      "extra_rewards": []
+    },
+    {
+      "drop_data": [
+        {
+          "reward": {
+            "type": "tokens",
+            "amount": 2,
+            "tree_identifier": "unshattered:heart_of_the_forest"
+          }
+        }
+      ],
+      "extra_rewards": []
+    },
+    {
+      "drop_data": [
+        {
+          "reward": {
+            "type": "tokens",
+            "amount": 2,
+            "tree_identifier": "unshattered:heart_of_the_forest"
+          }
+        }
+      ],
+      "extra_rewards": []
+    },
+    {
+      "drop_data": [
+        {
+          "reward": {
+            "type": "tokens",
+            "amount": 2,
+            "tree_identifier": "unshattered:heart_of_the_forest"
+          }
+        }
+      ],
+      "extra_rewards": []
+    },
+    {
+      "drop_data": [
+        {
+          "reward": {
+            "type": "tokens",
+            "amount": 2,
+            "tree_identifier": "unshattered:heart_of_the_forest"
+          }
+        }
+      ],
+      "extra_rewards": []
     }
   ]
 }

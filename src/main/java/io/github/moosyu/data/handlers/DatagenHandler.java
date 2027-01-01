@@ -5,12 +5,16 @@ import io.github.moosyu.abilities.data.PainToPower;
 import io.github.moosyu.blocks.BreakableTitaniumBlock;
 import io.github.moosyu.blocks.TalkingRockBlock;
 import io.github.moosyu.blocks.UnshatteredBlocks;
-import io.github.moosyu.data.attachments.PowderAttachment;
+import io.github.moosyu.data.attachments.PlayerPowderAttachment;
+import io.github.moosyu.data.attachments.PlayerSkillTreesAttachment;
+import io.github.moosyu.data.drops.DropData;
+import io.github.moosyu.data.drops.ForgeSlotsDropData;
+import io.github.moosyu.data.drops.TokenDropData;
 import io.github.moosyu.dialogue.data.*;
 import io.github.moosyu.dialogue.data.events.*;
 import io.github.moosyu.entities.mob.SeaWitch;
 import io.github.moosyu.entities.projectile.SeaSpiritBottle;
-import io.github.moosyu.player.skills.MountainPerkIdentifiers;
+import io.github.moosyu.player.skills.TreePerkIdentifiers;
 import io.github.moosyu.player.skills.PerkFormulas;
 import io.github.moosyu.player.skills.SkillTree;
 import io.github.moosyu.player.damage.UnshatteredDamageEffect;
@@ -740,25 +744,67 @@ public class DatagenHandler {
                         );
                     }
                 }).add(DataPackRegistryHandler.SKILL_TREES_REGISTRY_KEY, bootstrap -> {
-                    createSkillTree(bootstrap, "heart_of_the_mountain", new SkillTree(List.of(
-                            new SkillTree.Perk(MountainPerkIdentifiers.MINING_SPEED, PowderAttachment.Type.MITHRIL_POWDER, PerkFormulas.HOTM_MINING_SPEED, 1, 50, MountainPerkIdentifiers.MINING_FORTUNE),
-                            new SkillTree.Perk(MountainPerkIdentifiers.MINING_SPEED_BOOST, PowderAttachment.Type.MITHRIL_POWDER, null, 2, 1, Set.of(MountainPerkIdentifiers.PICKOBULUS), MountainPerkIdentifiers.PRECISION_MINING),
-                            new SkillTree.Perk(MountainPerkIdentifiers.PRECISION_MINING, PowderAttachment.Type.MITHRIL_POWDER, null, 2, 1, MountainPerkIdentifiers.MINING_SPEED_BOOST, MountainPerkIdentifiers.MINING_FORTUNE),
-                            new SkillTree.Perk(MountainPerkIdentifiers.MINING_FORTUNE, PowderAttachment.Type.MITHRIL_POWDER, PerkFormulas.HOTM_MINING_FORTUNE, 2, 50, MountainPerkIdentifiers.PRECISION_MINING, MountainPerkIdentifiers.TITANIUM_INSANIUM),
-                            new SkillTree.Perk(MountainPerkIdentifiers.TITANIUM_INSANIUM, PowderAttachment.Type.MITHRIL_POWDER, PerkFormulas.HOTM_TITANIUM_INSANIUM, 2, 50, MountainPerkIdentifiers.MINING_FORTUNE, MountainPerkIdentifiers.PICKOBULUS),
-                            new SkillTree.Perk(MountainPerkIdentifiers.PICKOBULUS, PowderAttachment.Type.MITHRIL_POWDER, null, 2, 1, Set.of(MountainPerkIdentifiers.MINING_SPEED_BOOST), MountainPerkIdentifiers.TITANIUM_INSANIUM)
-                            ), 2)
+                    createSkillTree(bootstrap, PlayerSkillTreesAttachment.HOTM, new SkillTree(List.of(
+                            new SkillTree.Perk(TreePerkIdentifiers.MINING_SPEED, PlayerPowderAttachment.Type.MITHRIL_POWDER, PerkFormulas.MINING_SPEED, 1, 50, TreePerkIdentifiers.MINING_FORTUNE),
+                            new SkillTree.Perk(TreePerkIdentifiers.MINING_SPEED_BOOST, PlayerPowderAttachment.Type.MITHRIL_POWDER, null, 2, 1, Set.of(TreePerkIdentifiers.PICKOBULUS), TreePerkIdentifiers.PRECISION_MINING, TreePerkIdentifiers.LUCK_OF_THE_CAVE),
+                            new SkillTree.Perk(TreePerkIdentifiers.PRECISION_MINING, PlayerPowderAttachment.Type.MITHRIL_POWDER, null, 2, 1, TreePerkIdentifiers.MINING_SPEED_BOOST, TreePerkIdentifiers.MINING_FORTUNE),
+                            new SkillTree.Perk(TreePerkIdentifiers.MINING_FORTUNE, PlayerPowderAttachment.Type.MITHRIL_POWDER, PerkFormulas.MINING_FORTUNE, 2, 50, TreePerkIdentifiers.MINING_SPEED, TreePerkIdentifiers.PRECISION_MINING, TreePerkIdentifiers.TITANIUM_INSANIUM, TreePerkIdentifiers.EFFICIENT_MINER),
+                            new SkillTree.Perk(TreePerkIdentifiers.TITANIUM_INSANIUM, PlayerPowderAttachment.Type.MITHRIL_POWDER, PerkFormulas.TITANIUM_INSANIUM, 2, 50, TreePerkIdentifiers.MINING_FORTUNE, TreePerkIdentifiers.PICKOBULUS),
+                            new SkillTree.Perk(TreePerkIdentifiers.PICKOBULUS, PlayerPowderAttachment.Type.MITHRIL_POWDER, null, 2, 1, Set.of(TreePerkIdentifiers.MINING_SPEED_BOOST), TreePerkIdentifiers.TITANIUM_INSANIUM, TreePerkIdentifiers.QUICK_FORGE),
+                            new SkillTree.Perk(TreePerkIdentifiers.LUCK_OF_THE_CAVE, PlayerPowderAttachment.Type.MITHRIL_POWDER, PerkFormulas.LUCK_OF_THE_CAVE, 3, 45, TreePerkIdentifiers.OLD_SCHOOL, TreePerkIdentifiers.MINING_SPEED_BOOST),
+                            new SkillTree.Perk(TreePerkIdentifiers.EFFICIENT_MINER, PlayerPowderAttachment.Type.MITHRIL_POWDER, PerkFormulas.EFFICIENT_MINER, 3, 100, TreePerkIdentifiers.MOLE, TreePerkIdentifiers.MINING_FORTUNE),
+                            new SkillTree.Perk(TreePerkIdentifiers.QUICK_FORGE, PlayerPowderAttachment.Type.MITHRIL_POWDER, PerkFormulas.QUICK_FORGE, 3, 20, TreePerkIdentifiers.SEASONED_MINEMAN, TreePerkIdentifiers.PICKOBULUS),
+                            new SkillTree.Perk(TreePerkIdentifiers.OLD_SCHOOL, PlayerPowderAttachment.Type.MITHRIL_POWDER, PerkFormulas.OLD_SCHOOL, 4, 20, TreePerkIdentifiers.STAR_POWDER, TreePerkIdentifiers.LUCK_OF_THE_CAVE, TreePerkIdentifiers.PROFESSIONAL),
+                            new SkillTree.Perk(TreePerkIdentifiers.PROFESSIONAL, PlayerPowderAttachment.Type.MITHRIL_POWDER, PerkFormulas.PROFESSIONAL, 4, 140, TreePerkIdentifiers.OLD_SCHOOL, TreePerkIdentifiers.MOLE),
+                            new SkillTree.Perk(TreePerkIdentifiers.MOLE, PlayerPowderAttachment.Type.MITHRIL_POWDER, PerkFormulas.MOLE, 4, 200, TreePerkIdentifiers.CORE_OF_THE_MOUNTAIN, TreePerkIdentifiers.PROFESSIONAL, TreePerkIdentifiers.EFFICIENT_MINER, TreePerkIdentifiers.GEM_LOVER),
+                            new SkillTree.Perk(TreePerkIdentifiers.GEM_LOVER, PlayerPowderAttachment.Type.MITHRIL_POWDER, PerkFormulas.GEM_LOVER, 4, 20, TreePerkIdentifiers.MOLE, TreePerkIdentifiers.SEASONED_MINEMAN),
+                            new SkillTree.Perk(TreePerkIdentifiers.SEASONED_MINEMAN, PlayerPowderAttachment.Type.MITHRIL_POWDER, PerkFormulas.SEASONED_MINEMAN, 4, 100, TreePerkIdentifiers.GOBLIN_KILLER, TreePerkIdentifiers.GEM_LOVER, TreePerkIdentifiers.QUICK_FORGE),
+                            new SkillTree.Perk(TreePerkIdentifiers.STAR_POWDER, PlayerPowderAttachment.Type.MITHRIL_POWDER, null, 5, 1, TreePerkIdentifiers.OLD_SCHOOL),
+                            new SkillTree.Perk(TreePerkIdentifiers.CORE_OF_THE_MOUNTAIN, PlayerPowderAttachment.Type.MITHRIL_POWDER, null, 5, 5, TreePerkIdentifiers.MOLE),
+                            new SkillTree.Perk(TreePerkIdentifiers.GOBLIN_KILLER, PlayerPowderAttachment.Type.MITHRIL_POWDER, null, 5, 1, TreePerkIdentifiers.SEASONED_MINEMAN)
+                            ), 5, UnshatteredUtils.PURPLE, new SkillTree.SkillTreeReward(List.of(new DropData(new TokenDropData(PlayerSkillTreesAttachment.HOTM, 1), 1.0f))),
+                            new SkillTree.SkillTreeReward(List.of(
+                                    new DropData(new TokenDropData(PlayerSkillTreesAttachment.HOTM, 2), 1.0f),
+                                    new DropData(new ForgeSlotsDropData(1), 1.0f)
+                            )),
+                            new SkillTree.SkillTreeReward(List.of(
+                                    new DropData(new TokenDropData(PlayerSkillTreesAttachment.HOTM, 2), 1.0f),
+                                    new DropData(new ForgeSlotsDropData(1), 1.0f)
+                            )),
+                            new SkillTree.SkillTreeReward(List.of(
+                                    new DropData(new TokenDropData(PlayerSkillTreesAttachment.HOTM, 2), 1.0f),
+                                    new DropData(new ForgeSlotsDropData(1), 1.0f)
+                            ), Component.translatable("screen.unshattered.skill_tree.access_to_ch").withColor(UnshatteredUtils.MAGENTA)),
+                            new SkillTree.SkillTreeReward(List.of(
+                                    new DropData(new TokenDropData(PlayerSkillTreesAttachment.HOTM, 2), 1.0f),
+                                    new DropData(new ForgeSlotsDropData(1), 1.0f)
+                            )))
                     );
 
-                    createSkillTree(bootstrap, "heart_of_the_forest", new SkillTree(List.of(
-                            new SkillTree.Perk(MountainPerkIdentifiers.SWEEP, PowderAttachment.Type.FOREST_WHISPERS, PerkFormulas.HOTF_SWEEP, 1, 1, MountainPerkIdentifiers.FORAGING_FORTUNE),
-                            new SkillTree.Perk(MountainPerkIdentifiers.DAMAGE_BOOST, PowderAttachment.Type.FOREST_WHISPERS, PerkFormulas.HOTF_SWEEP, 2, 1, Set.of(MountainPerkIdentifiers.AXE_TOSS), MountainPerkIdentifiers.LUCK_OF_THE_FOREST),
-                            new SkillTree.Perk(MountainPerkIdentifiers.LUCK_OF_THE_FOREST, PowderAttachment.Type.FOREST_WHISPERS, PerkFormulas.HOTF_LUCK_OF_THE_FOREST, 2, 40, MountainPerkIdentifiers.DAMAGE_BOOST, MountainPerkIdentifiers.FORAGING_FORTUNE),
-                            new SkillTree.Perk(MountainPerkIdentifiers.FORAGING_FORTUNE, PowderAttachment.Type.FOREST_WHISPERS, PerkFormulas.HOTF_FORAGING_FORTUNE, 2, 50, MountainPerkIdentifiers.LUCK_OF_THE_FOREST, MountainPerkIdentifiers.COLLECTOR),
-                            new SkillTree.Perk(MountainPerkIdentifiers.COLLECTOR, PowderAttachment.Type.FOREST_WHISPERS, PerkFormulas.HOTF_COLLECTOR, 2, 50, MountainPerkIdentifiers.COLLECTOR, MountainPerkIdentifiers.AXE_TOSS),
-                            new SkillTree.Perk(MountainPerkIdentifiers.AXE_TOSS, PowderAttachment.Type.FOREST_WHISPERS, null, 2, 1, Set.of(MountainPerkIdentifiers.DAMAGE_BOOST), MountainPerkIdentifiers.COLLECTOR)
-                            ), 2)
-                    );
+                    createSkillTree(bootstrap, PlayerSkillTreesAttachment.HOTF, new SkillTree(List.of(
+                            new SkillTree.Perk(TreePerkIdentifiers.SWEEP, PlayerPowderAttachment.Type.FOREST_WHISPERS, PerkFormulas.SWEEP, 1, 1, TreePerkIdentifiers.FORAGING_FORTUNE),
+                            new SkillTree.Perk(TreePerkIdentifiers.DAMAGE_BOOST, PlayerPowderAttachment.Type.FOREST_WHISPERS, PerkFormulas.SWEEP, 2, 1, Set.of(TreePerkIdentifiers.AXE_TOSS), TreePerkIdentifiers.LUCK_OF_THE_FOREST),
+                            new SkillTree.Perk(TreePerkIdentifiers.LUCK_OF_THE_FOREST, PlayerPowderAttachment.Type.FOREST_WHISPERS, PerkFormulas.LUCK_OF_THE_FOREST, 2, 40, TreePerkIdentifiers.DAMAGE_BOOST, TreePerkIdentifiers.FORAGING_FORTUNE),
+                            new SkillTree.Perk(TreePerkIdentifiers.FORAGING_FORTUNE, PlayerPowderAttachment.Type.FOREST_WHISPERS, PerkFormulas.FORAGING_FORTUNE, 2, 50, TreePerkIdentifiers.LUCK_OF_THE_FOREST, TreePerkIdentifiers.COLLECTOR),
+                            new SkillTree.Perk(TreePerkIdentifiers.COLLECTOR, PlayerPowderAttachment.Type.FOREST_WHISPERS, PerkFormulas.COLLECTOR, 2, 50, TreePerkIdentifiers.COLLECTOR, TreePerkIdentifiers.AXE_TOSS),
+                            new SkillTree.Perk(TreePerkIdentifiers.AXE_TOSS, PlayerPowderAttachment.Type.FOREST_WHISPERS, null, 2, 1, Set.of(TreePerkIdentifiers.DAMAGE_BOOST), TreePerkIdentifiers.COLLECTOR),
+                            new SkillTree.Perk(TreePerkIdentifiers.DEEP_WATERS, PlayerPowderAttachment.Type.FOREST_WHISPERS, PerkFormulas.DEEP_WATERS, 3, 50, TreePerkIdentifiers.LOTTERY, TreePerkIdentifiers.DAMAGE_BOOST),
+                            new SkillTree.Perk(TreePerkIdentifiers.HUNTERS_LUCK, PlayerPowderAttachment.Type.FOREST_WHISPERS, null, 3, 50, TreePerkIdentifiers.IRON_LUNGS, TreePerkIdentifiers.FORAGING_FORTUNE),
+                            new SkillTree.Perk(TreePerkIdentifiers.GALATEAS_MIGHT, PlayerPowderAttachment.Type.FOREST_WHISPERS, null, 3, 50, TreePerkIdentifiers.PRECISION_CUTTING, TreePerkIdentifiers.AXE_TOSS),
+                            new SkillTree.Perk(TreePerkIdentifiers.LOTTERY, PlayerPowderAttachment.Type.FOREST_WHISPERS, null, 4, 1, TreePerkIdentifiers.FOREST_FISHER, TreePerkIdentifiers.DEEP_WATERS, TreePerkIdentifiers.FORAGING_MADNESS),
+                            new SkillTree.Perk(TreePerkIdentifiers.FORAGING_MADNESS, PlayerPowderAttachment.Type.FOREST_WHISPERS, null, 4, 1, TreePerkIdentifiers.LOTTERY, TreePerkIdentifiers.IRON_LUNGS),
+                            new SkillTree.Perk(TreePerkIdentifiers.IRON_LUNGS, PlayerPowderAttachment.Type.FOREST_WHISPERS, PerkFormulas.IRON_LUNGS, 4, 50, TreePerkIdentifiers.PITH_OF_THE_FOREST, TreePerkIdentifiers.FORAGING_MADNESS, TreePerkIdentifiers.HUNTERS_LUCK, TreePerkIdentifiers.EFFICIENT_FORAGER),
+                            new SkillTree.Perk(TreePerkIdentifiers.EFFICIENT_FORAGER, PlayerPowderAttachment.Type.FOREST_WHISPERS, PerkFormulas.EFFICIENT_FORAGER, 4, 100, TreePerkIdentifiers.IRON_LUNGS, TreePerkIdentifiers.PRECISION_CUTTING),
+                            new SkillTree.Perk(TreePerkIdentifiers.PRECISION_CUTTING, PlayerPowderAttachment.Type.FOREST_WHISPERS, null, 4, 1, TreePerkIdentifiers.SPEED_BOOST, TreePerkIdentifiers.EFFICIENT_FORAGER, TreePerkIdentifiers.GALATEAS_MIGHT),
+                            new SkillTree.Perk(TreePerkIdentifiers.FOREST_FISHER, PlayerPowderAttachment.Type.FOREST_WHISPERS, PerkFormulas.FOREST_FISHER, 5, 40, TreePerkIdentifiers.LOTTERY),
+                            new SkillTree.Perk(TreePerkIdentifiers.PITH_OF_THE_FOREST, PlayerPowderAttachment.Type.FOREST_WHISPERS, null, 5, 5, TreePerkIdentifiers.IRON_LUNGS),
+                            new SkillTree.Perk(TreePerkIdentifiers.SPEED_BOOST, PlayerPowderAttachment.Type.FOREST_WHISPERS, PerkFormulas.SPEED_BOOST, 5, 50, TreePerkIdentifiers.PRECISION_CUTTING)
+                    ), 5, UnshatteredUtils.GREEN, new SkillTree.SkillTreeReward(List.of(new DropData(new TokenDropData(PlayerSkillTreesAttachment.HOTF, 1), 1.0f))),
+                            new SkillTree.SkillTreeReward(List.of(new DropData(new TokenDropData(PlayerSkillTreesAttachment.HOTF, 2), 1.0f))),
+                            new SkillTree.SkillTreeReward(List.of(new DropData(new TokenDropData(PlayerSkillTreesAttachment.HOTF, 2), 1.0f))),
+                            new SkillTree.SkillTreeReward(List.of(new DropData(new TokenDropData(PlayerSkillTreesAttachment.HOTF, 2), 1.0f))),
+                            new SkillTree.SkillTreeReward(List.of(new DropData(new TokenDropData(PlayerSkillTreesAttachment.HOTF, 2), 1.0f)))
+                    ));
                 });
 
         DatapackBuiltinEntriesProvider datapackProvider = new DatapackBuiltinEntriesProvider(packOutput, lookupProvider, registrySetBuilder, Set.of(MODID));
@@ -768,8 +814,8 @@ public class DatagenHandler {
 
     }
 
-    private static void createSkillTree(BootstrapContext<SkillTree> bootstrap, String identifier, SkillTree skillTree) {
-        bootstrap.register(ResourceKey.create(DataPackRegistryHandler.SKILL_TREES_REGISTRY_KEY, UnshatteredUtils.getUnshatteredIdentifier(identifier)), skillTree);
+    private static void createSkillTree(BootstrapContext<SkillTree> bootstrap, Identifier identifier, SkillTree skillTree) {
+        bootstrap.register(ResourceKey.create(DataPackRegistryHandler.SKILL_TREES_REGISTRY_KEY, identifier), skillTree);
     }
 
     public static void createDamageType(BootstrapContext<DamageType> bootstrap, ResourceKey<DamageType> damageTypeKey) {

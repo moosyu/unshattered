@@ -1,9 +1,7 @@
 package io.github.moosyu.data.attachments;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.moosyu.util.UnshatteredUtils;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -15,13 +13,18 @@ import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
 
-public class PowderAttachment {
+public final class PlayerPowderAttachment {
     public enum Type implements StringRepresentable {
-        MITHRIL_POWDER,
-        GEMSTONE_POWDER,
-        GLACITE_POWDER,
-        FOREST_WHISPERS,
-        DESERT_WHISPERS;
+        MITHRIL_POWDER(UnshatteredUtils.DARK_GREEN),
+        GEMSTONE_POWDER(UnshatteredUtils.MAGENTA),
+        GLACITE_POWDER(UnshatteredUtils.CYAN),
+        FOREST_WHISPERS(UnshatteredUtils.DARK_AQUA),
+        DESERT_WHISPERS(UnshatteredUtils.GOLD);
+
+        public final int colour;
+        Type(int colour) {
+            this.colour = colour;
+        }
 
         public static final Codec<Type> CODEC = StringRepresentable.fromEnum(Type::values);
         public static final StreamCodec<FriendlyByteBuf, Type> STREAM_CODEC = NeoForgeStreamCodecs.enumCodec(Type.class);
@@ -34,9 +37,9 @@ public class PowderAttachment {
 
     public final Map<Type, UnshatteredUtils.Amount> amounts = new EnumMap<>(Type.class);
 
-    public PowderAttachment() {}
+    public PlayerPowderAttachment() {}
 
-    public PowderAttachment(Map<Type, UnshatteredUtils.Amount> amounts) {
+    public PlayerPowderAttachment(Map<Type, UnshatteredUtils.Amount> amounts) {
         this.amounts.putAll(amounts);
     }
 
@@ -74,12 +77,12 @@ public class PowderAttachment {
         amounts.put(type, new UnshatteredUtils.Amount(current, total));
     }
 
-    public static final Codec<PowderAttachment> CODEC = Codec.unboundedMap(Type.CODEC, UnshatteredUtils.Amount.CODEC)
-            .xmap(PowderAttachment::new, powderAttachment -> powderAttachment.amounts);
+    public static final Codec<PlayerPowderAttachment> CODEC = Codec.unboundedMap(Type.CODEC, UnshatteredUtils.Amount.CODEC)
+            .xmap(PlayerPowderAttachment::new, powderAttachment -> powderAttachment.amounts);
 
-    public static final StreamCodec<FriendlyByteBuf, PowderAttachment> STREAM_CODEC = ByteBufCodecs.<FriendlyByteBuf, Type, UnshatteredUtils.Amount, Map<Type, UnshatteredUtils.Amount>>map(
+    public static final StreamCodec<FriendlyByteBuf, PlayerPowderAttachment> STREAM_CODEC = ByteBufCodecs.<FriendlyByteBuf, Type, UnshatteredUtils.Amount, Map<Type, UnshatteredUtils.Amount>>map(
             _ -> new EnumMap<>(Type.class),
             Type.STREAM_CODEC,
             UnshatteredUtils.Amount.STREAM_CODEC
-    ).map(PowderAttachment::new, powderAttachment -> powderAttachment.amounts);
+    ).map(PlayerPowderAttachment::new, powderAttachment -> powderAttachment.amounts);
 }

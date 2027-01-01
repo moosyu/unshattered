@@ -290,6 +290,22 @@ public class RegisterPayloadsHandler {
                 })
         );
 
+        registrar.playToServer(AttemptBuyPerkPacket.TYPE,
+                AttemptBuyPerkPacket.STREAM_CODEC,
+                (data, context) -> context.enqueueWork(() -> {
+                    if (!(context.player() instanceof ServerPlayer serverPlayer)) {
+                        return;
+                    }
+
+                    boolean purchased = UnshatteredUtils.tryBuyPerk(serverPlayer, data.treeId(), data.perkId());
+                    PacketDistributor.sendToPlayer(serverPlayer, new ClientsidePlayerSoundEffectPacket(
+                            BuiltInRegistries.SOUND_EVENT.wrapAsHolder(purchased ? SoundEvents.NOTE_BLOCK_PLING.value() : SoundEvents.VILLAGER_NO),
+                            0.5f,
+                            purchased ? 2.0f : 1.0f
+                    ));
+                })
+        );
+
         registrar.playToServer(OpenSackOfSacksPacket.TYPE,
                 OpenSackOfSacksPacket.STREAM_CODEC,
                 (_, context) -> context.enqueueWork(() -> {

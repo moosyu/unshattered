@@ -31,7 +31,11 @@ public interface DropReward {
     enum Type implements StringRepresentable {
         ITEM(ItemReward.CODEC),
         COINS(CoinReward.CODEC),
-        EXPERIENCE(ExperienceReward.CODEC);
+        EXPERIENCE(ExperienceReward.CODEC),
+        POWDER(PowderReward.CODEC),
+        SKILL_TREE_EXPERIENCE(SkillTreeExperienceReward.CODEC),
+        TOKENS(TokenDropData.CODEC),
+        FORGE_SLOTS(ForgeSlotsDropData.CODEC);
 
         public static final Codec<Type> CODEC = StringRepresentable.fromEnum(Type::values);
 

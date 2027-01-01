@@ -1,5 +1,6 @@
 {
-  "levels": 2,
+  "colour": -5635926,
+  "levels": 5,
   "perks": [
     {
       "type": "mithril_powder",
@@ -7,13 +8,14 @@
         "unshattered:hotm_mining_fortune"
       ],
       "identifier": "unshattered:hotm_mining_speed",
-      "level_formula": "unshattered:hotm_mining_speed",
+      "level_formula": "unshattered:mining_speed",
       "max_level": 50,
       "tree_level": 1
     },
     {
       "type": "mithril_powder",
       "connections": [
+        "unshattered:hotm_luck_of_the_cave",
         "unshattered:hotm_precision_mining"
       ],
       "exclusive_of": [
@@ -37,10 +39,12 @@
       "type": "mithril_powder",
       "connections": [
         "unshattered:hotm_titanium_insanium",
-        "unshattered:hotm_precision_mining"
+        "unshattered:hotm_mining_speed",
+        "unshattered:hotm_precision_mining",
+        "unshattered:hotm_efficient_miner"
       ],
       "identifier": "unshattered:hotm_mining_fortune",
-      "level_formula": "unshattered:hotm_mining_fortune",
+      "level_formula": "unshattered:mining_fortune",
       "max_level": 50,
       "tree_level": 2
     },
@@ -51,14 +55,15 @@
         "unshattered:hotm_mining_fortune"
       ],
       "identifier": "unshattered:hotm_titanium_insanium",
-      "level_formula": "unshattered:hotm_titanium_insanium",
+      "level_formula": "unshattered:titanium_insanium",
       "max_level": 50,
       "tree_level": 2
     },
     {
       "type": "mithril_powder",
       "connections": [
-        "unshattered:hotm_titanium_insanium"
+        "unshattered:hotm_titanium_insanium",
+        "unshattered:hotm_quick_forge"
       ],
       "exclusive_of": [
         "unshattered:hotm_mining_speed_boost"
@@ -66,6 +71,216 @@
       "identifier": "unshattered:hotm_pickobulus",
       "max_level": 1,
       "tree_level": 2
+    },
+    {
+      "type": "mithril_powder",
+      "connections": [
+        "unshattered:hotm_mining_speed_boost",
+        "unshattered:hotm_old_school"
+      ],
+      "identifier": "unshattered:hotm_luck_of_the_cave",
+      "level_formula": "unshattered:luck_of_the_cave",
+      "max_level": 45,
+      "tree_level": 3
+    },
+    {
+      "type": "mithril_powder",
+      "connections": [
+        "unshattered:hotm_mole",
+        "unshattered:hotm_mining_fortune"
+      ],
+      "identifier": "unshattered:hotm_efficient_miner",
+      "level_formula": "unshattered:efficient_miner",
+      "max_level": 100,
+      "tree_level": 3
+    },
+    {
+      "type": "mithril_powder",
+      "connections": [
+        "unshattered:hotm_pickobulus",
+        "unshattered:hotm_seasoned_mineman"
+      ],
+      "identifier": "unshattered:hotm_quick_forge",
+      "level_formula": "unshattered:quick_forge",
+      "max_level": 20,
+      "tree_level": 3
+    },
+    {
+      "type": "mithril_powder",
+      "connections": [
+        "unshattered:hotm_luck_of_the_cave",
+        "unshattered:hotm_professional",
+        "unshattered:hotm_star_powder"
+      ],
+      "identifier": "unshattered:hotm_old_school",
+      "level_formula": "unshattered:old_school",
+      "max_level": 20,
+      "tree_level": 4
+    },
+    {
+      "type": "mithril_powder",
+      "connections": [
+        "unshattered:hotm_mole",
+        "unshattered:hotm_old_school"
+      ],
+      "identifier": "unshattered:hotm_professional",
+      "level_formula": "unshattered:professional",
+      "max_level": 140,
+      "tree_level": 4
+    },
+    {
+      "type": "mithril_powder",
+      "connections": [
+        "unshattered:hotm_professional",
+        "unshattered:hotm_gem_lover",
+        "unshattered:hotm_core_of_the_mountain",
+        "unshattered:hotm_efficient_miner"
+      ],
+      "identifier": "unshattered:hotm_mole",
+      "level_formula": "unshattered:mole",
+      "max_level": 200,
+      "tree_level": 4
+    },
+    {
+      "type": "mithril_powder",
+      "connections": [
+        "unshattered:hotm_mole",
+        "unshattered:hotm_seasoned_mineman"
+      ],
+      "identifier": "unshattered:hotm_gem_lover",
+      "level_formula": "unshattered:gem_lover",
+      "max_level": 20,
+      "tree_level": 4
+    },
+    {
+      "type": "mithril_powder",
+      "connections": [
+        "unshattered:hotm_goblin_killer",
+        "unshattered:hotm_gem_lover",
+        "unshattered:hotm_quick_forge"
+      ],
+      "identifier": "unshattered:hotm_seasoned_mineman",
+      "level_formula": "unshattered:seasoned_mineman",
+      "max_level": 100,
+      "tree_level": 4
+    },
+    {
+      "type": "mithril_powder",
+      "connections": [
+        "unshattered:hotm_old_school"
+      ],
+      "identifier": "unshattered:hotm_star_powder",
+      "max_level": 1,
+      "tree_level": 5
+    },
+    {
+      "type": "mithril_powder",
+      "connections": [
+        "unshattered:hotm_mole"
+      ],
+      "identifier": "unshattered:hotm_core_of_the_mountain",
+      "max_level": 5,
+      "tree_level": 5
+    },
+    {
+      "type": "mithril_powder",
+      "connections": [
+        "unshattered:hotm_seasoned_mineman"
+      ],
+      "identifier": "unshattered:hotm_goblin_killer",
+      "max_level": 1,
+      "tree_level": 5
+    }
+  ],
+  "rewards": [
+    {
+      "drop_data": [
+        {
+          "reward": {
+            "type": "tokens",
+            "amount": 1,
+            "tree_identifier": "unshattered:heart_of_the_mountain"
+          }
+        }
+      ],
+      "extra_rewards": []
+    },
+    {
+      "drop_data": [
+        {
+          "reward": {
+            "type": "tokens",
+            "amount": 2,
+            "tree_identifier": "unshattered:heart_of_the_mountain"
+          }
+        },
+        {
+          "reward": {
+            "type": "forge_slots",
+            "amount": 1
+          }
+        }
+      ],
+      "extra_rewards": []
+    },
+    {
+      "drop_data": [
+        {
+          "reward": {
+            "type": "tokens",
+            "amount": 2,
+            "tree_identifier": "unshattered:heart_of_the_mountain"
+          }
+        },
+        {
+          "reward": {
+            "type": "forge_slots",
+            "amount": 1
+          }
+        }
+      ],
+      "extra_rewards": []
+    },
+    {
+      "drop_data": [
+        {
+          "reward": {
+            "type": "tokens",
+            "amount": 2,
+            "tree_identifier": "unshattered:heart_of_the_mountain"
+          }
+        },
+        {
+          "reward": {
+            "type": "forge_slots",
+            "amount": 1
+          }
+        }
+      ],
+      "extra_rewards": [
+        {
+          "color": "#FF55FF",
+          "translate": "screen.unshattered.skill_tree.access_to_ch"
+        }
+      ]
+    },
+    {
+      "drop_data": [
+        {
+          "reward": {
+            "type": "tokens",
+            "amount": 2,
+            "tree_identifier": "unshattered:heart_of_the_mountain"
+          }
+        },
+        {
+          "reward": {
+            "type": "forge_slots",
+            "amount": 1
+          }
+        }
+      ],
+      "extra_rewards": []
     }
   ]
 }

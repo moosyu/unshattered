@@ -121,7 +121,7 @@ public class SkillsScreen extends SimpleScreen {
                         .append(Component.literal(" "))
                         .append(Component.literal(UnshatteredUtils.convertTextToRomanNumeral(currentLevel + 1)))
                         .append(Component.literal(" "))
-                        .append(Component.translatable("screen.unshattered.skills.rewards"))
+                        .append(Component.translatable("misc.unshattered.rewards"))
                 );
 
                 for (PlayerSkillsAttachment.LevelReward reward : currentSkill.getRewards(currentLevel)) {
@@ -138,6 +138,6 @@ public class SkillsScreen extends SimpleScreen {
 
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
-        tabBar.displayIcons(graphics);
+        tabBar.displayIcons(graphics, mouseX, mouseY);
     }
 }

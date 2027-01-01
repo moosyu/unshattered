@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.moosyu.attributes.UnshatteredAttributeValue;
 import io.github.moosyu.data.attachments.PlayerSkillsAttachment;
+import io.github.moosyu.data.attachments.PlayerPowderAttachment;
 import io.github.moosyu.items.ItemRange;
 import io.github.moosyu.items.UnshatteredRarity;
 import io.github.moosyu.util.UnshatteredUtils;
@@ -59,6 +60,10 @@ public record DropData(DropReward reward, float dropChance) {
      */
     public DropData(PlayerSkillsAttachment.Skill skill, float experienceAmount) {
         this(new ExperienceReward(skill, experienceAmount), 1.0f);
+    }
+
+    public DropData(PlayerPowderAttachment.Type type, int amount) {
+        this(new PowderReward(type, amount), 1.0f);
     }
 
     public static final Codec<DropData> CODEC = RecordCodecBuilder.create(instance ->
@@ -184,6 +189,22 @@ public record DropData(DropReward reward, float dropChance) {
 
                     return true;
                 }
+            }
+        } else if (reward instanceof PowderReward powderReward) {
+            if (dropChance >= 1.0) {
+                powderReward.grant(player, random, fortuneValue);
+                return rolledAboveOccasional;
+            }
+
+            float modifiedDropChance;
+            if (fortuneType == null) {
+                modifiedDropChance = dropChance;
+            } else {
+                modifiedDropChance = (float) (dropChance * (1 + (fortuneValue / 100)));
+            }
+
+            if (random.nextFloat() < modifiedDropChance) {
+                powderReward.grant(player, random, fortuneValue);
             }
         }
 

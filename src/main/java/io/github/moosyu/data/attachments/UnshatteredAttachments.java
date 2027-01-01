@@ -97,7 +97,7 @@ public final class UnshatteredAttachments {
     public static final Supplier<AttachmentType<SellSlotContainer>> PLAYER_SELL_SLOT = ATTACHMENT_TYPES.register("player_sell_slot", () -> AttachmentType.serializable(SellSlotContainer::new).build());
 
     public static final Supplier<AttachmentType<PlayerForgeSlotsAttachment>> PLAYER_FORGE_SLOTS = ATTACHMENT_TYPES.register("player_forge_slots", () ->
-            AttachmentType.builder(() -> new PlayerForgeSlotsAttachment(1, List.of()))
+            AttachmentType.builder(() -> new PlayerForgeSlotsAttachment(0, List.of()))
                     .serialize(PlayerForgeSlotsAttachment.CODEC.fieldOf("forge_slots"))
                     .sync(PlayerForgeSlotsAttachment.STREAM_CODEC)
                     .copyOnDeath()
@@ -123,18 +123,18 @@ public final class UnshatteredAttachments {
                     .build()
     );
 
-    public static final Supplier<AttachmentType<PowderAttachment>> PLAYER_POWDER = ATTACHMENT_TYPES.register("player_powder", () ->
-            AttachmentType.builder(() -> new PowderAttachment())
-                    .serialize(PowderAttachment.CODEC.fieldOf("powders"))
-                    .sync(PowderAttachment.STREAM_CODEC)
+    public static final Supplier<AttachmentType<PlayerPowderAttachment>> PLAYER_POWDER = ATTACHMENT_TYPES.register("player_powder", () ->
+            AttachmentType.builder(() -> new PlayerPowderAttachment())
+                    .serialize(PlayerPowderAttachment.CODEC.fieldOf("powders"))
+                    .sync(PlayerPowderAttachment.STREAM_CODEC)
                     .copyOnDeath()
                     .build()
     );
 
-    public static final Supplier<AttachmentType<SkillTreesAttachment>> PLAYER_SKILL_TREES = ATTACHMENT_TYPES.register("player_skill_trees", () ->
-            AttachmentType.builder(() -> new SkillTreesAttachment(new HashMap<>()))
-                    .serialize(SkillTreesAttachment.CODEC.fieldOf("skill_trees"))
-                    .sync(SkillTreesAttachment.STREAM_CODEC)
+    public static final Supplier<AttachmentType<PlayerSkillTreesAttachment>> PLAYER_SKILL_TREES = ATTACHMENT_TYPES.register("player_skill_trees", () ->
+            AttachmentType.builder(() -> new PlayerSkillTreesAttachment(new HashMap<>()))
+                    .serialize(PlayerSkillTreesAttachment.CODEC.fieldOf("skill_trees"))
+                    .sync(PlayerSkillTreesAttachment.STREAM_CODEC)
                     .copyOnDeath()
                     .build()
     );

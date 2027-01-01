@@ -6,12 +6,20 @@ import io.github.moosyu.data.attachments.PlayerSkillsAttachment;
 
 import java.util.List;
 
-public record BlockBreakData(PlayerSkillsAttachment.Skill skill, float expAmount, List<DropData> dropData) {
+public record BlockBreakData(List<DropData> dropData) {
     public static Codec<BlockBreakData> CODEC = RecordCodecBuilder.create(instance ->
             instance.group(
-                    PlayerSkillsAttachment.Skill.CODEC.fieldOf("skill").forGetter(BlockBreakData::skill),
-                    Codec.FLOAT.fieldOf("exp_amount").forGetter(BlockBreakData::expAmount),
                     DropData.CODEC.listOf().fieldOf("drop_data").forGetter(BlockBreakData::dropData)
             ).apply(instance, BlockBreakData::new)
     );
+
+    public PlayerSkillsAttachment.Skill skill() {
+        for (DropData data : dropData) {
+            if (data.reward() instanceof ExperienceReward experienceReward) {
+                return experienceReward.skill();
+            }
+        }
+
+        return null;
+    }
 }

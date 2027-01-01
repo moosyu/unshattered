@@ -170,7 +170,7 @@ public class ItemTooltipHandler {
         if (hasDescription) {
             if (hasAttributes) tooltipComponents.add(Component.empty());
 
-            addWrappedText(tooltipComponents, UnshatteredUtils.parseStyledText(Component.translatable("item.description.unshattered." + BuiltInRegistries.ITEM.getKey(itemStack.getItem()).getPath()).getString(), 0xFFAAAAAA, player));
+            addWrappedText(tooltipComponents, UnshatteredUtils.parseStyledText(Component.translatable("item.description.unshattered." + BuiltInRegistries.ITEM.getKey(itemStack.getItem()).getPath()).getString(), 0xFFAAAAAA, player.getName().getString()));
         }
 
         if (itemStack.getItem() instanceof SackItem sackItem) {
@@ -261,10 +261,10 @@ public class ItemTooltipHandler {
                 tooltipComponents.add(Component.empty());
                 if (itemAbility.data.passive()) {
                     tooltipComponents.add(Component.literal("Ability: ").append(Component.translatable("item.ability.unshattered." + itemAbility.id().getPath())).withColor(0xFFFFAA00));
-                    addWrappedText(tooltipComponents, UnshatteredUtils.parseStyledText(Component.translatable("item.ability.description.unshattered." + itemAbility.id().getPath()).getString(), 0xFFAAAAAA, player));
+                    addWrappedText(tooltipComponents, UnshatteredUtils.parseStyledText(Component.translatable("item.ability.description.unshattered." + itemAbility.id().getPath()).getString(), 0xFFAAAAAA, player.getName().getString()));
                 } else {
                     tooltipComponents.add(Component.literal("Ability: ").append(Component.translatable("item.ability.unshattered." + itemAbility.id().getPath())).withColor(0xFFFFAA00).append(Component.literal(" RIGHT CLICK").withColor(0xFFFFFF55).withStyle(ChatFormatting.BOLD)));
-                    addWrappedText(tooltipComponents, UnshatteredUtils.parseStyledText(Component.translatable("item.ability.description.unshattered." + itemAbility.id().getPath()).getString(), 0xFFAAAAAA, player));
+                    addWrappedText(tooltipComponents, UnshatteredUtils.parseStyledText(Component.translatable("item.ability.description.unshattered." + itemAbility.id().getPath()).getString(), 0xFFAAAAAA, player.getName().getString()));
 
                     if (itemAbility.data.manaCost() > 0) tooltipComponents.add(Component.literal("Mana Cost: ").withStyle(ChatFormatting.DARK_GRAY).append(Component.literal(String.valueOf(itemAbility.data.manaCost())).withColor(0xFF00AAAA)));
                     if (itemAbility.data.cooldown() > 0) tooltipComponents.add(Component.literal("Cooldown: ").withStyle(ChatFormatting.DARK_GRAY).append(Component.literal(String.format("%.1f", (float) itemAbility.data.cooldown() / 20 /* convert ticks to seconds */)).append("s").withColor(0xFF55FF55)));
@@ -302,7 +302,7 @@ public class ItemTooltipHandler {
                                 )
                         );
 
-                        addWrappedText(tooltipComponents, UnshatteredUtils.parseStyledText(Component.translatable("item.ability.description.unshattered." + ability.get().id().getPath()).getString(), 0xFFAAAAAA, player));
+                        addWrappedText(tooltipComponents, UnshatteredUtils.parseStyledText(Component.translatable("item.ability.description.unshattered." + ability.get().id().getPath()).getString(), 0xFFAAAAAA, player.getName().getString()));
                         tooltipComponents.add(Component.empty());
                     });
                 } else {

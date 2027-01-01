@@ -10,14 +10,12 @@ import io.github.moosyu.abilities.AbilityTriggerType;
 import io.github.moosyu.attributes.UnshatteredAttributeValue;
 import io.github.moosyu.data.ItemCount;
 import io.github.moosyu.data.UnshatteredDataMaps;
-import io.github.moosyu.data.attachments.PlayerSkillsAttachment;
-import io.github.moosyu.data.attachments.PlayerStateAttachment;
-import io.github.moosyu.data.attachments.PowderAttachment;
-import io.github.moosyu.data.attachments.UnshatteredAttachments;
+import io.github.moosyu.data.attachments.*;
 import io.github.moosyu.data.components.ItemCharges;
 import io.github.moosyu.data.components.UnshatteredDataComponents;
 import io.github.moosyu.data.drops.BlockBreakData;
 import io.github.moosyu.data.drops.DropData;
+import io.github.moosyu.data.handlers.DataPackRegistryHandler;
 import io.github.moosyu.player.fishing.FishingCondition;
 import io.github.moosyu.player.fishing.FishingEntry;
 import io.github.moosyu.player.fishing.FishingWeightEntry;
@@ -27,6 +25,7 @@ import io.github.moosyu.entities.UnshatteredEntities;
 import io.github.moosyu.items.ItemType;
 import io.github.moosyu.items.SackItem;
 import io.github.moosyu.items.UnshatteredRarity;
+import io.github.moosyu.player.skills.SkillTree;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.gui.Font;
 import net.minecraft.core.BlockPos;
@@ -173,7 +172,7 @@ public final class UnshatteredUtils {
      * @param baseColor text colour to be used when section's colour is unspecified
      * @return parses components to work in bbcode-esque format where you can select colours with [c=...] [/c] in hexcode format as well as [i][/i] for italics, [b][/b] for bold and [p] for the player's name
      */
-    public static Component parseStyledText(String input, int baseColor, Player player) {
+    public static Component parseStyledText(String input, int baseColor, String playerName) {
         MutableComponent result = Component.empty();
         Matcher matcher = Pattern.compile("\\[p]|\\[(/?)([cib])(?:=(0x[0-9A-Fa-f]{1,8}))?]").matcher(input);
 
@@ -192,7 +191,7 @@ public final class UnshatteredUtils {
             String match = matcher.group();
 
             if (match.equals("[p]")) {
-                result.append(Component.literal(player.getName().getString()).withStyle(current.get()));
+                result.append(Component.literal(playerName).withStyle(current.get()));
             } else {
                 boolean closing = !matcher.group(1).isEmpty();
                 String tag = matcher.group(2);
@@ -636,6 +635,7 @@ public final class UnshatteredUtils {
     }
 
     // intellij got really pissed off at me until i made this for whatever reason
+    // what did this comment above mean why would intellij gaf if i made this or not
     public static @NonNull String getTimeDisplay(long seconds) {
         if (seconds < 60) {
             return seconds + "s";
@@ -685,5 +685,85 @@ public final class UnshatteredUtils {
 
             player.setData(UnshatteredAttachments.PLAYER_TEMPERATURE.get(), newTemperature);
         }
+    }
+
+    /**
+     * @return whether or not the purcahse failed
+     */
+    public static boolean tryBuyPerk(ServerPlayer player, Identifier treeId, Identifier perkId) {
+        SkillTree tree = player.level().registryAccess()
+                .lookupOrThrow(DataPackRegistryHandler.SKILL_TREES_REGISTRY_KEY)
+                .getValue(treeId);
+
+        if (tree == null) {
+            return false;
+        }
+
+        SkillTree.Perk perk = null;
+        for (SkillTree.Perk candidate : tree.perks()) {
+            if (candidate.identifier().equals(perkId)) {
+                perk = candidate;
+                break;
+            }
+        }
+
+        if (perk == null) {
+            return false;
+        }
+
+        PlayerSkillTreesAttachment skillTrees = player.getData(UnshatteredAttachments.PLAYER_SKILL_TREES.get());
+        PlayerSkillTreesAttachment.TreeData treeData = skillTrees.getOrCreateTreeData(treeId);
+        int currentLevel = treeData.purchasedPerks.getOrDefault(perkId, 0);
+        if (currentLevel >= perk.maxLevel()) {
+            return false;
+        }
+
+        if (currentLevel == 0) {
+            if (perk.treeLevel() > 1 && perk.connections().stream()
+                    .noneMatch(id -> treeData.purchasedPerks.getOrDefault(id, 0) > 0)
+            ) {
+                return false;
+            }
+        }
+
+        for (Map.Entry<Identifier, Integer> entry : treeData.purchasedPerks.entrySet()) {
+            if (entry.getValue() <= 0 || entry.getKey().equals(perkId)) {
+                continue;
+            }
+
+            if (perk.exclusiveOf().map(exclusive -> exclusive.contains(entry.getKey())).orElse(false)) {
+                return false;
+            }
+        }
+
+        for (SkillTree.Perk other : tree.perks()) {
+            if (other.identifier().equals(perkId) || treeData.purchasedPerks.getOrDefault(other.identifier(), 0) <= 0) {
+                continue;
+            }
+
+            if (other.exclusiveOf().map(exclusive -> exclusive.contains(perkId)).orElse(false)) {
+                return false;
+            }
+        }
+
+        if (currentLevel == 0) {
+            if (treeData.tokens.current() < 1) {
+                return false;
+            }
+
+            treeData.tokens = new UnshatteredUtils.Amount(treeData.tokens.current() - 1, treeData.tokens.total());
+        } else {
+            int price = perk.priceForLevel(currentLevel + 1);
+            PlayerPowderAttachment powder = player.getData(UnshatteredAttachments.PLAYER_POWDER.get());
+            if (!powder.spend(perk.type(), price)) {
+                return false;
+            }
+            player.syncData(UnshatteredAttachments.PLAYER_POWDER.get());
+        }
+
+        treeData.purchasedPerks.put(perkId, currentLevel + 1);
+        player.syncData(UnshatteredAttachments.PLAYER_SKILL_TREES.get());
+        player.getData(UnshatteredAttachments.PLAYER_ABILITIES.get()).onPerksChanged(player, Set.of(perkId));
+        return true;
     }
 }

@@ -135,6 +135,6 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
-        tabBar.displayIcons(graphics);
+        tabBar.displayIcons(graphics, mouseX, mouseY);
     }
 }

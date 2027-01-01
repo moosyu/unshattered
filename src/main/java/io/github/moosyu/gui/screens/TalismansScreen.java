@@ -33,7 +33,7 @@ public class TalismansScreen extends AbstractContainerScreen<TalismansMenu> {
     public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         super.extractRenderState(graphics, mouseX, mouseY, a);
 
-        tabBar.displayIcons(graphics);
+        tabBar.displayIcons(graphics, mouseX, mouseY);
     }
 
     @Override

@@ -5,6 +5,7 @@ import io.github.moosyu.data.NpcData;
 import io.github.moosyu.data.VendorItem;
 import io.github.moosyu.data.attachments.PlayerSkillsAttachment;
 import io.github.moosyu.blocks.UnshatteredBlocks;
+import io.github.moosyu.data.attachments.PlayerPowderAttachment;
 import io.github.moosyu.data.drops.*;
 import io.github.moosyu.player.fishing.FishingCondition;
 import io.github.moosyu.player.fishing.FishingWeightEntry;
@@ -230,99 +231,103 @@ public class UnshatteredDataMapProvider extends DataMapProvider {
 
         builder(BLOCK_BREAK_DATA)
                 .add(BuiltInRegistries.BLOCK.wrapAsHolder(UnshatteredBlocks.BREAKABLE_COBBLED_MITHRIL_BLOCK.get()),
-                        new BlockBreakData(PlayerSkillsAttachment.Skill.MINING, 25, List.of(new DropData(new ItemRange(UnshatteredItems.MITHRIL.get())),
-                                new DropData(new ItemRange(Items.COBBLESTONE, 1, 3)))
+                        createBlockBreakData(PlayerSkillsAttachment.Skill.MINING, 25, List.of(new DropData(new ItemRange(UnshatteredItems.MITHRIL.get())),
+                                new DropData(new ItemRange(Items.COBBLESTONE, 1, 3)),
+                                new DropData(PlayerPowderAttachment.Type.MITHRIL_POWDER, 2))
                         ), false
                 ).add(BuiltInRegistries.BLOCK.wrapAsHolder(UnshatteredBlocks.BREAKABLE_SOFT_MITHRIL_BLOCK.get()),
-                        new BlockBreakData(PlayerSkillsAttachment.Skill.MINING,
+                        createBlockBreakData(PlayerSkillsAttachment.Skill.MINING,
                                 35,
-                                List.of(new DropData(new ItemRange(UnshatteredItems.MITHRIL.get(), 2, 4)))
+                                List.of(new DropData(new ItemRange(UnshatteredItems.MITHRIL.get(), 2, 4)),
+                                        new DropData(PlayerPowderAttachment.Type.MITHRIL_POWDER, 1)
+                                )
                         ), false
                 ).add(BuiltInRegistries.BLOCK.wrapAsHolder(UnshatteredBlocks.BREAKABLE_HARD_MITHRIL_BLOCK.get()),
-                        new BlockBreakData(PlayerSkillsAttachment.Skill.MINING, 45, List.of(new DropData(new ItemRange(UnshatteredItems.MITHRIL.get(), 2, 5)),
-                                new DropData(new ItemRange(UnshatteredItems.ENCHANTED_MITHRIL.get()), 0.01f))
+                        createBlockBreakData(PlayerSkillsAttachment.Skill.MINING, 45, List.of(new DropData(new ItemRange(UnshatteredItems.MITHRIL.get(), 2, 5)),
+                                new DropData(new ItemRange(UnshatteredItems.ENCHANTED_MITHRIL.get()), 0.01f),
+                                new DropData(PlayerPowderAttachment.Type.MITHRIL_POWDER, 2))
                         ), false
                 ).add(BuiltInRegistries.BLOCK.wrapAsHolder(UnshatteredBlocks.BREAKABLE_POTATO_BLOCK.get()),
-                        new BlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 8, List.of(new DropData(new ItemRange(Items.POTATO, 2, 5)),
+                        createBlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 8, List.of(new DropData(new ItemRange(Items.POTATO, 2, 5)),
                                 new DropData(new ItemRange(Items.POISONOUS_POTATO), 0.02f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_POTATO.get(), 1, 2), 0.001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_POTATO.get(), 10, 16), 0.0001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_BAKED_POTATO.get()), 0.00001f)
                         )), false
                 ).add(BuiltInRegistries.BLOCK.wrapAsHolder(UnshatteredBlocks.GIANT_POTATO.get()),
-                        new BlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 23, List.of(new DropData(new ItemRange(Items.POTATO, 9, 11)),
+                        createBlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 23, List.of(new DropData(new ItemRange(Items.POTATO, 9, 11)),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_POTATO.get(), 4, 7), 0.001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_POTATO.get(), 16, 24), 0.0001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_BAKED_POTATO.get(), 1, 2), 0.00001f)
                         )), false
                 ).add(BuiltInRegistries.BLOCK.wrapAsHolder(UnshatteredBlocks.BREAKABLE_WHEAT_BLOCK.get()),
-                        new BlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 8, List.of(new DropData(new ItemRange(Items.WHEAT, 1, 2)),
+                        createBlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 8, List.of(new DropData(new ItemRange(Items.WHEAT, 1, 2)),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_WHEAT.get(), 2, 3), 0.001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_WHEAT.get(), 5, 9), 0.0001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_HAY_BALE.get()), 0.00001f)
                         )), false
                 ).add(BuiltInRegistries.BLOCK.wrapAsHolder(UnshatteredBlocks.BREAKABLE_CARROT_BLOCK.get()),
-                        new BlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 8, List.of(new DropData(new ItemRange(Items.CARROT, 2, 5)),
+                        createBlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 8, List.of(new DropData(new ItemRange(Items.CARROT, 2, 5)),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_CARROT.get(), 1, 2), 0.001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_CARROT.get(), 10, 14), 0.0001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_GOLDEN_CARROT.get()), 0.00001f)
                         )), false
                 ).add(BuiltInRegistries.BLOCK.wrapAsHolder(UnshatteredBlocks.GIANT_CARROT.get()),
-                        new BlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 19, List.of(new DropData(new ItemRange(Items.CARROT, 6, 9)),
+                        createBlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 19, List.of(new DropData(new ItemRange(Items.CARROT, 6, 9)),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_CARROT.get(), 4, 9), 0.001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_CARROT.get(), 15, 19), 0.0001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_GOLDEN_CARROT.get(), 2, 3), 0.00001f)
                         )), false
                 ).add(BuiltInRegistries.BLOCK.wrapAsHolder(UnshatteredBlocks.BREAKABLE_SUGARCANE_BLOCK.get()),
-                        new BlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 4, List.of(new DropData(new ItemRange(Items.SUGAR_CANE)),
+                        createBlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 4, List.of(new DropData(new ItemRange(Items.SUGAR_CANE)),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_SUGAR.get(), 1, 2), 0.001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_SUGAR.get(), 6, 9), 0.0001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_SUGAR_CANE.get()), 0.00001f)
                         )), false
                 ).add(BuiltInRegistries.BLOCK.wrapAsHolder(UnshatteredBlocks.BREAKABLE_RED_MUSHROOM.get()),
-                        new BlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 12, List.of(new DropData(new ItemRange(Items.RED_MUSHROOM)),
+                        createBlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 12, List.of(new DropData(new ItemRange(Items.RED_MUSHROOM)),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_RED_MUSHROOM.get(), 1, 3), 0.001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_RED_MUSHROOM.get(), 7, 8), 0.0001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_RED_MUSHROOM_BLOCK.get()), 0.00001f)
                         )), false
                 ).add(BuiltInRegistries.BLOCK.wrapAsHolder(UnshatteredBlocks.BREAKABLE_BROWN_MUSHROOM.get()),
-                        new BlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 12, List.of(new DropData(new ItemRange(Items.BROWN_MUSHROOM)),
+                        createBlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 12, List.of(new DropData(new ItemRange(Items.BROWN_MUSHROOM)),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_BROWN_MUSHROOM.get(), 1, 3), 0.001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_BROWN_MUSHROOM.get(), 7, 8), 0.0001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_BROWN_MUSHROOM_BLOCK.get()), 0.00001f)
                         )), false
                 ).add(BuiltInRegistries.BLOCK.wrapAsHolder(UnshatteredBlocks.BREAKABLE_RED_MUSHROOM_BLOCK.get()),
-                        new BlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 18, List.of(new DropData(new ItemRange(Items.RED_MUSHROOM, 3, 5)),
+                        createBlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 18, List.of(new DropData(new ItemRange(Items.RED_MUSHROOM, 3, 5)),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_RED_MUSHROOM.get(), 3, 5), 0.001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_RED_MUSHROOM.get(), 10, 14), 0.0001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_RED_MUSHROOM_BLOCK.get(), 1, 3), 0.00001f)
                         )), false
                 ).add(BuiltInRegistries.BLOCK.wrapAsHolder(UnshatteredBlocks.BREAKABLE_BROWN_MUSHROOM_BLOCK.get()),
-                        new BlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 18, List.of(new DropData(new ItemRange(Items.BROWN_MUSHROOM, 3, 5)),
+                        createBlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 18, List.of(new DropData(new ItemRange(Items.BROWN_MUSHROOM, 3, 5)),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_BROWN_MUSHROOM.get(), 3, 5), 0.001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_BROWN_MUSHROOM.get(), 10, 14), 0.0001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_BROWN_MUSHROOM_BLOCK.get(), 1, 3), 0.00001f)
                         )), false
                 ).add(BuiltInRegistries.BLOCK.wrapAsHolder(UnshatteredBlocks.BREAKABLE_COCOA_BEAN_BLOCK.get()),
-                        new BlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 8, List.of(new DropData(new ItemRange(Items.COCOA_BEANS, 3, 4)),
+                        createBlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 8, List.of(new DropData(new ItemRange(Items.COCOA_BEANS, 3, 4)),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_COCOA_BEANS.get(), 6, 9), 0.001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_COCOA_BEANS.get(), 14, 18), 0.0001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_COOKIE.get(), 3, 6), 0.00001f)
                         )), false
                 ).add(BuiltInRegistries.BLOCK.wrapAsHolder(UnshatteredBlocks.BREAKABLE_MELON_BLOCK.get()),
-                        new BlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 8, List.of(new DropData(new ItemRange(Items.MELON_SLICE, 3, 7)),
+                        createBlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 8, List.of(new DropData(new ItemRange(Items.MELON_SLICE, 3, 7)),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_MELON_SLICE.get(), 5, 10), 0.001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_MELON_SLICE.get(), 17, 23), 0.0001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_MELON.get(), 1, 3), 0.00001f)
                         )), false
                 ).add(BuiltInRegistries.BLOCK.wrapAsHolder(UnshatteredBlocks.BREAKABLE_PUMPKIN_BLOCK.get()),
-                        new BlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 9, List.of(new DropData(new ItemRange(Items.PUMPKIN)),
+                        createBlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 9, List.of(new DropData(new ItemRange(Items.PUMPKIN)),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_PUMPKIN.get(), 4, 6), 0.001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_PUMPKIN.get(), 12, 17), 0.0001f),
                                 new DropData(new ItemRange(UnshatteredItems.POLISHED_PUMPKIN.get(), 1, 2), 0.00001f)
                         )), false
                 ).add(BuiltInRegistries.BLOCK.wrapAsHolder(UnshatteredBlocks.BREAKABLE_CACTUS_BLOCK.get()),
-                        new BlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 4, List.of(new DropData(new ItemRange(Items.CACTUS)),
+                        createBlockBreakData(PlayerSkillsAttachment.Skill.FARMING, 4, List.of(new DropData(new ItemRange(Items.CACTUS)),
                                 new DropData(new ItemRange(Items.CACTUS_FLOWER), 0.1f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_CACTUS_GREEN.get(), 5, 8), 0.001f),
                                 new DropData(new ItemRange(UnshatteredItems.ENCHANTED_CACTUS_GREEN.get(), 11, 16), 0.0001f),
@@ -1206,7 +1211,14 @@ public class UnshatteredDataMapProvider extends DataMapProvider {
     }
 
     private void createSimpleBlockDropData(DataMapProvider.Builder<BlockBreakData, Block> builder, DeferredBlock<Block> block, ItemRange itemRange, PlayerSkillsAttachment.Skill skill, float expAmount) {
-        builder.add(block, new BlockBreakData(skill, expAmount, List.of(new DropData(itemRange, 1.0f))), false);
+        builder.add(block, createBlockBreakData(skill, expAmount, List.of(new DropData(itemRange, 1.0f))), false);
+    }
+
+    private BlockBreakData createBlockBreakData(PlayerSkillsAttachment.Skill skill, float expAmount, List<DropData> dropData) {
+        List<DropData> allDrops = new ArrayList<>(dropData);
+        allDrops.add(new DropData(new ExperienceReward(skill, expAmount), 1.0f));
+
+        return new BlockBreakData(List.copyOf(allDrops));
     }
 
     private void setBaseData(ItemLike item, ItemType itemType, UnshatteredRarity rarity, int sellValue) {

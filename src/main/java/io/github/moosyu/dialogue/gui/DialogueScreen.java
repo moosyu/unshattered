@@ -118,7 +118,7 @@ public class DialogueScreen extends Screen {
                     .build());
         }
 
-        dialogueLines = font.split(UnshatteredUtils.parseStyledText(selectedDialogueNode.text().getString(), 0xFFFFFFFF, player), DIALOGUE_TEXTBOX_WIDTH - (DIALOGUE_TEXTBOX_PADDING * 2));
+        dialogueLines = font.split(UnshatteredUtils.parseStyledText(selectedDialogueNode.text().getString(), 0xFFFFFFFF, player.getName().getString()), DIALOGUE_TEXTBOX_WIDTH - (DIALOGUE_TEXTBOX_PADDING * 2));
     }
 
     @Override

@@ -15,7 +15,7 @@ import org.jspecify.annotations.NonNull;
 public class SimpleScreen extends Screen {
     protected final Identifier texture;
     protected final int imageWidth;
-    protected final int imageHeight;
+    protected int imageHeight;
     protected Vector2i backgroundTopLeft;
 
     protected SimpleScreen(Component title, int imageWidth, int imageHeight, String texturePath) {

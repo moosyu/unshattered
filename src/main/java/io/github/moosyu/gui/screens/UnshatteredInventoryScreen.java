@@ -54,6 +54,6 @@ public class UnshatteredInventoryScreen extends AbstractContainerScreen<Inventor
         this.xMouse = mouseX;
         this.yMouse = mouseY;
 
-        tabBar.displayIcons(graphics);
+        tabBar.displayIcons(graphics, mouseX, mouseY);
     }
 }

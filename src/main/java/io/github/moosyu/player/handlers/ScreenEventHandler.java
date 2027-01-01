@@ -60,7 +60,7 @@ public class ScreenEventHandler {
     static void onRender(ScreenEvent.Render.Post event) {
         TabBar bar = BARS.get(event.getScreen());
         if (bar != null) {
-            bar.displayIcons(event.getGuiGraphics());
+            bar.displayIcons(event.getGuiGraphics(), event.getMouseX(), event.getMouseY());
         }
     }
 }

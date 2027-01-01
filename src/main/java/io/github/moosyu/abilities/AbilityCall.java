@@ -1,5 +1,7 @@
 package io.github.moosyu.abilities;
 
+import io.github.moosyu.data.attachments.UnshatteredAttachments;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;

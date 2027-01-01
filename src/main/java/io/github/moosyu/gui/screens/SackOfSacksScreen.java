@@ -33,7 +33,7 @@ public class SackOfSacksScreen extends AbstractContainerScreen<SackOfSacksMenu> 
     public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         super.extractRenderState(graphics, mouseX, mouseY, a);
 
-        tabBar.displayIcons(graphics);
+        tabBar.displayIcons(graphics, mouseX, mouseY);
     }
 
     @Override

@@ -106,7 +106,7 @@ public class StatsScreen extends SimpleScreen {
 
         graphics.disableScissor();
 
-        tabBar.displayIcons(graphics);
+        tabBar.displayIcons(graphics, mouseX, mouseY);
     }
 
     /**

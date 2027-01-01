@@ -26,9 +26,11 @@ public final class PerkFormulas {
         if (FORMULAS_BY_ID.putIfAbsent(identifier, formula) != null) {
             throw new IllegalArgumentException("duplicate perk formula id: " + identifier);
         }
+
         if (IDS_BY_FORMULA.putIfAbsent(formula, identifier) != null) {
             throw new IllegalArgumentException("perk formula registered under multiple ids: " + identifier);
         }
+
         return formula;
     }
 
@@ -41,11 +43,25 @@ public final class PerkFormulas {
                     .orElseGet(() -> DataResult.error(() -> "unregistered perk formula: " + formula))
     );
 
-    public static final PerkFormula HOTM_MINING_SPEED = register("hotm_mining_speed", level -> (int) Mth.cube(level + 1));
-    public static final PerkFormula HOTM_MINING_FORTUNE = register("hotm_mining_fortune", level -> (int) Math.pow(level, 3.05));
-    public static final PerkFormula HOTM_TITANIUM_INSANIUM = register("hotm_titanium_insanium", level -> (int) Math.pow(level, 3.1));
-    public static final PerkFormula HOTF_SWEEP = register("hotf_sweep", level -> (int) Mth.cube(level + 1));
-    public static final PerkFormula HOTF_LUCK_OF_THE_FOREST = register("hotf_luck_of_the_forest", level -> (int) Math.pow(level, 3.07));
-    public static final PerkFormula HOTF_FORAGING_FORTUNE = register("hotf_foraging_fortune", level -> (int) Math.pow(level, 3.05));
-    public static final PerkFormula HOTF_COLLECTOR = register("hotf_collector", level -> (int) Math.pow(level, 2.9));
+    public static final PerkFormula MINING_SPEED = register("mining_speed", level -> (int) Mth.cube(level + 1));
+    public static final PerkFormula MINING_FORTUNE = register("mining_fortune", level -> (int) Math.pow(level + 1, 3.05));
+    public static final PerkFormula TITANIUM_INSANIUM = register("titanium_insanium", level -> (int) Math.pow(level + 1, 3.1));
+    public static final PerkFormula LUCK_OF_THE_CAVE = register("luck_of_the_cave", level -> (int) Math.pow(level + 1, 3.07));
+    public static final PerkFormula EFFICIENT_MINER = register("efficient_miner", level -> (int) Math.pow(level + 1, 2.6));
+    public static final PerkFormula QUICK_FORGE = register("quick_forge", level -> (int) Math.pow(level + 1, 3.2));
+    public static final PerkFormula OLD_SCHOOL = register("old_school", level -> (int) Math.pow(level + 1, 4));
+    public static final PerkFormula PROFESSIONAL = register("professional", level -> (int) Math.pow(level + 1, 2.3));
+    public static final PerkFormula MOLE = register("mole", level -> (int) Math.pow(level + 1, 2.17883));
+    public static final PerkFormula GEM_LOVER = register("gem_lover", level -> (int) Math.pow(level + 1, 4));
+    public static final PerkFormula SEASONED_MINEMAN = register("seasoned_mineman", level -> (int) Math.pow(level + 1, 2.3));
+
+    public static final PerkFormula SWEEP = register("sweep", level -> (int) Mth.cube(level + 1));
+    public static final PerkFormula LUCK_OF_THE_FOREST = register("luck_of_the_forest", level -> (int) Math.pow(level + 1, 3.07));
+    public static final PerkFormula FORAGING_FORTUNE = register("foraging_fortune", level -> (int) Math.pow(level + 1, 3.05));
+    public static final PerkFormula COLLECTOR = register("collector", level -> (int) Math.pow(level + 1, 2.9));
+    public static final PerkFormula DEEP_WATERS = register("deep_waters", level -> (int) Math.pow(level + 1, 2.9));
+    public static final PerkFormula IRON_LUNGS = register("iron_lungs", level -> (int) Math.pow(level + 1, 2.9));
+    public static final PerkFormula EFFICIENT_FORAGER = register("efficient_forager", level -> (int) Math.pow(level + 1, 2.6));
+    public static final PerkFormula FOREST_FISHER = register("forest_fisher", level -> (int) Math.pow(level + 1, 3.07));
+    public static final PerkFormula SPEED_BOOST = register("speed_boost", level -> (int) Math.pow(level + 1, 3.1));
 }

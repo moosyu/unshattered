@@ -45,7 +45,6 @@ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import java.util.*;
 
 import static io.github.moosyu.Unshattered.MODID;
-import static io.github.moosyu.data.attachments.UnshatteredAttachments.PLAYER_SKILLS;
 
 // ran just before a player is to break a block
 @EventBusSubscriber(modid = MODID)
@@ -125,9 +124,9 @@ public class BlockBreakHandler {
             return;
         }
 
-        PlayerSkillsAttachment skills = player.getData(UnshatteredAttachments.PLAYER_SKILLS.get());
+        PlayerSkillsAttachment.Skill skill = blockBreakData.skill();
 
-        if (blockBreakData.skill() == PlayerSkillsAttachment.Skill.MINING) {
+        if (skill == PlayerSkillsAttachment.Skill.MINING) {
             // just assuming the mainhand item is the mining tool, i hope this doesnt bite me later on but drills only apply attributes in mainhand so we'll see how it goes
             ItemStack itemStack = player.getMainHandItem();
 
@@ -143,21 +142,11 @@ public class BlockBreakHandler {
             try (AbilityScope _ = AbilityScope.open(serverPlayer, AbilityTriggerType.PLAYER_BREAK_MINING_BLOCK, abilityEvent)) {
                 UnshatteredUtils.addBlockBrokenResultToInventory(blockHolder, player, UnshatteredAttributeValue.MINING_FORTUNE);
 
-                if (blockBreakData.expAmount() > 0.0f) {
-                    skills.addExp(PlayerSkillsAttachment.Skill.MINING, blockBreakData.expAmount(), player);
-                    player.syncData(PLAYER_SKILLS);
-                }
-
                 ServerLevel serverLevel = (ServerLevel) level;
                 serverLevel.getDataStorage().computeIfAbsent(RegenSavedData.ID).breakRegeneratingBlock(blockPos, serverLevel, player);
             }
-        } else if (blockBreakData.skill() == PlayerSkillsAttachment.Skill.FARMING) {
+        } else if (skill == PlayerSkillsAttachment.Skill.FARMING) {
             UnshatteredUtils.addBlockBrokenResultToInventory(blockHolder, player, UnshatteredAttributeValue.FARMING_FORTUNE);
-
-            if (blockBreakData.expAmount() > 0.0f) {
-                skills.addExp(PlayerSkillsAttachment.Skill.FARMING, blockBreakData.expAmount(), player);
-                player.syncData(PLAYER_SKILLS);
-            }
 
             ServerLevel serverLevel = (ServerLevel) level;
             serverLevel.getDataStorage().computeIfAbsent(RegenSavedData.ID).breakRegeneratingBlock(blockPos, serverLevel, player);
@@ -167,10 +156,9 @@ public class BlockBreakHandler {
             if (blockStateAbove.is(UnshatteredBlocks.BREAKABLE_SUGARCANE_BLOCK) || blockStateAbove.is(UnshatteredBlocks.BREAKABLE_CACTUS_BLOCK)) {
                 onBlockBreak(new BreakBlockEvent(level, blockAbovePos, blockStateAbove, player));
             }
-        } else if (blockBreakData.skill() == PlayerSkillsAttachment.Skill.FORAGING) {
+        } else if (skill == PlayerSkillsAttachment.Skill.FORAGING) {
             if (blockState.is(BlockTags.FLOWERS)) {
-                skills.addExp(PlayerSkillsAttachment.Skill.FORAGING, blockBreakData.expAmount(), player);
-                player.syncData(PLAYER_SKILLS);
+                UnshatteredUtils.addBlockBrokenResultToInventory(blockHolder, player, UnshatteredAttributeValue.FORAGING_FORTUNE);
             } else {
                 TreeSweepHandler.trySweep(player.level(), blockPos, player);
             }
@@ -193,29 +181,53 @@ public class BlockBreakHandler {
 
         BlockState blockState = level.getBlockState(blockPos.get());
         Holder<Block> block = blockState.typeHolder();
-
         BlockBreakData blockBreakData = block.getData(UnshatteredDataMaps.BLOCK_BREAK_DATA);
-        if (blockBreakData == null || !hasBreakingPowerRequirement(player, blockState.typeHolder())) {
+
+        if (blockBreakData == null || !hasBreakingPowerRequirement(player, block)) {
             event.setNewSpeed(0.0f);
             return;
         }
 
         ItemStack itemStack = player.getMainHandItem();
-        ItemFuel itemFuel = itemStack.get(UnshatteredDataComponents.FUEL.get());
-        ItemAttributeModifiers itemAttributeModifiers = itemStack.get(DataComponents.ATTRIBUTE_MODIFIERS);
+        PlayerSkillsAttachment.Skill skill = blockBreakData.skill();
+        float speed = 0.0f;
+        boolean wrongTool = false;
 
-        if (blockBreakData.skill() == PlayerSkillsAttachment.Skill.MINING && itemStack.is(ItemTags.PICKAXES) && (itemFuel == null || itemFuel.currentFuel() > 0)) {
-            event.setNewSpeed((float) (player.getAttributeValue(UnshatteredAttributeValue.MINING_SPEED.holder)));
-        }  else if (blockBreakData.skill() == PlayerSkillsAttachment.Skill.FARMING && itemStack.is(ItemTags.HOES)) {
-            event.setNewSpeed(100.0f);
-        } else if (blockBreakData.skill() == PlayerSkillsAttachment.Skill.FORAGING
-                && itemStack.is(ItemTags.AXES)
-                || !itemStack.is(ItemTags.AXES)
-                && (itemAttributeModifiers == null || itemAttributeModifiers.modifiers().stream().noneMatch(entry -> entry.attribute().equals(UnshatteredAttributeValue.BREAKING_POWER.holder)))
-        ) {
-            event.setNewSpeed((float) ((1 + (127 * player.getAttributeValue(UnshatteredAttributeValue.SWEEP.holder))/119) - (Math.pow(player.getAttributeValue(UnshatteredAttributeValue.SWEEP.holder), 2)/3570)));
-        } else {
-            event.setNewSpeed(0.0f);
+        if (skill == PlayerSkillsAttachment.Skill.MINING) {
+            ItemFuel itemFuel = itemStack.get(UnshatteredDataComponents.FUEL.get());
+            if (!itemStack.is(ItemTags.PICKAXES)) {
+                wrongTool = true;
+            } else if (itemFuel == null || itemFuel.currentFuel() > 0) {
+                speed = (float) player.getAttributeValue(UnshatteredAttributeValue.MINING_SPEED.holder);
+            }
+        } else if (skill == PlayerSkillsAttachment.Skill.FARMING) {
+            if (itemStack.is(ItemTags.HOES)) {
+                speed = 100.0f;
+            } else {
+                wrongTool = true;
+            }
+        } else if (skill == PlayerSkillsAttachment.Skill.FORAGING) {
+            ItemAttributeModifiers itemAttributeModifiers = itemStack.get(DataComponents.ATTRIBUTE_MODIFIERS);
+            boolean hasBreakingPowerModifier = itemAttributeModifiers != null && itemAttributeModifiers.modifiers().stream()
+                    .anyMatch(entry -> entry.attribute().equals(UnshatteredAttributeValue.BREAKING_POWER.holder));
+
+            if (itemStack.is(ItemTags.AXES) || !hasBreakingPowerModifier) {
+                double sweep = player.getAttributeValue(UnshatteredAttributeValue.SWEEP.holder);
+                speed = (float) (1 + (127 * sweep) / 119 - (sweep * sweep) / 3570);
+            } else {
+                wrongTool = true;
+            }
+        }
+
+        event.setNewSpeed(speed);
+
+        if (wrongTool && !level.isClientSide()) {
+            PlayerStateAttachment playerStateAttachment = player.getData(UnshatteredAttachments.PLAYER_STATE);
+            if (!playerStateAttachment.isFailedMessageFired()) {
+                player.sendSystemMessage(Component.translatable("breaking_power.messages.unshattered.wrong_tool").withColor(UnshatteredUtils.RED));
+                playerStateAttachment.setFailedMessageFired(true);
+                player.syncData(UnshatteredAttachments.PLAYER_STATE);
+            }
         }
     }
 

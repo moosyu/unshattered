@@ -6,6 +6,7 @@ import io.github.moosyu.player.skills.PerkGrids;
 import io.github.moosyu.util.UnshatteredUtils;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.world.entity.player.Player;
 
 public class SkillsCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -19,7 +20,7 @@ public class SkillsCommand {
                                         })
                                 )
                         )
-                )
+                ).requires(source -> source.getEntity() instanceof Player player && player.isCreative())
         );
     }
 }
