@@ -3,8 +3,11 @@ package io.github.moosyu.data.attachments;
 import com.mojang.serialization.Codec;
 import io.github.moosyu.util.UnshatteredUtils;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 import org.jspecify.annotations.NonNull;
@@ -28,6 +31,14 @@ public final class PlayerPowderAttachment {
 
         public static final Codec<Type> CODEC = StringRepresentable.fromEnum(Type::values);
         public static final StreamCodec<FriendlyByteBuf, Type> STREAM_CODEC = NeoForgeStreamCodecs.enumCodec(Type.class);
+
+        public MutableComponent getComponent() {
+            return Component.translatable("skill_tree.powder.unshattered." + name().toLowerCase(Locale.ROOT));
+        }
+
+        public static MutableComponent getComponent(Type type) {
+            return Component.translatable("skill_tree.powder.unshattered." + type.name().toLowerCase(Locale.ROOT));
+        }
 
         @Override
         public @NonNull String getSerializedName() {

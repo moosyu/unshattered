@@ -84,7 +84,7 @@ public class StatsScreen extends SimpleScreen {
                         currentAttribute.symbol,
                         currentAttribute.id,
                         currentAttribute.percentage,
-                        currentAttribute.color,
+                        currentAttribute.colour,
                         1
                 );
                 visibleIndex++;

@@ -106,7 +106,7 @@ public interface UnshatteredEnchantmentEffects {
                 @Override
                 public Component getEffectDescription(int level) {
                     return Component.literal("Grants ").withColor(0xFFAAAAAA)
-                            .append(Component.literal("+" + (int) getEffectBonus(level) + UnshatteredAttributeValue.MINING_SPEED.symbol + ".").withColor(UnshatteredAttributeValue.MINING_SPEED.color));
+                            .append(Component.literal("+" + (int) getEffectBonus(level) + UnshatteredAttributeValue.MINING_SPEED.symbol + ".").withColor(UnshatteredAttributeValue.MINING_SPEED.colour));
                 }
 
                 @Override
@@ -142,7 +142,7 @@ public interface UnshatteredEnchantmentEffects {
                 @Override
                 public Component getEffectDescription(int level) {
                     return Component.literal("Grants ").withColor(0xFFAAAAAA)
-                            .append(Component.literal("+" + getEffectBonus(level) + " " + UnshatteredAttributeValue.DEFENCE.symbol).withColor(UnshatteredAttributeValue.DEFENCE.color))
+                            .append(Component.literal("+" + getEffectBonus(level) + " " + UnshatteredAttributeValue.DEFENCE.symbol).withColor(UnshatteredAttributeValue.DEFENCE.colour))
                             .append(Component.literal(".").withColor(0xFFAAAAAA));
                 }
 

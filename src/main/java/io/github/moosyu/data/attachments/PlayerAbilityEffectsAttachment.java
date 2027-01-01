@@ -107,14 +107,6 @@ public final class PlayerAbilityEffectsAttachment {
             }
         });
 
-        PlayerSkillTreesAttachment skillTrees = player.getData(UnshatteredAttachments.PLAYER_SKILL_TREES.get());
-        for (Ability ability : UnshatteredAbilities.REGISTRY) {
-            Identifier perkIdentifier = ability.perkIdentifier();
-            if (perkIdentifier != null && skillTrees.getPerkLevel(perkIdentifier) > 0) {
-                nextSources.putIfAbsent(ability, null);
-            }
-        }
-
         AbilityEvent passive = new AbilityEvent.Passive(player);
 
         for (Ability oldAbility : abilityItemStacks.keySet()) {
@@ -204,11 +196,11 @@ public final class PlayerAbilityEffectsAttachment {
         AbilityEvent passive = new AbilityEvent.Passive(player);
 
         for (Ability ability : tickingAbilities) {
-            if (!abilityItemStacks.containsKey(ability)) {
+            ItemStack source = abilityItemStacks.get(ability);
+            if (source == null) {
                 continue;
             }
 
-            ItemStack source = abilityItemStacks.get(ability);
             AbilityCall call = new AbilityCall(passive, source);
             boolean conditionsMet = ability.conditionsMet(call);
             boolean wasActive = activeAbilities.contains(ability);
@@ -226,21 +218,6 @@ public final class PlayerAbilityEffectsAttachment {
             } else if (wasActive) {
                 ability.deactivate(call);
                 activeAbilities.remove(ability);
-            }
-        }
-    }
-
-    /**
-     * refreshes abilities after one or more perks changed level and notifies abilities associated with those perks.
-     */
-    public void onPerksChanged(ServerPlayer player, Set<Identifier> changedPerks) {
-        refresh(player);
-
-        AbilityEvent passive = new AbilityEvent.Passive(player);
-        for (Ability ability : UnshatteredAbilities.REGISTRY) {
-            Identifier perkIdentifier = ability.perkIdentifier();
-            if (perkIdentifier != null && changedPerks.contains(perkIdentifier)) {
-                ability.onPerkChanged(new AbilityCall(passive, abilityItemStacks.get(ability)));
             }
         }
     }

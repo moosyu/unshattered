@@ -93,7 +93,7 @@ public class UnshatteredTabs {
     /**
      * needs to be called after super.extractBackground
      */
-    private static void openClientScreen(Supplier<Screen> screen) {
+    public static void openClientScreen(Supplier<Screen> screen) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null) {
             minecraft.setScreen(screen.get());

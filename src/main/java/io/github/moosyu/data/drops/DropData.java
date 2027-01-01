@@ -111,7 +111,7 @@ public record DropData(DropReward reward, float dropChance) {
                                     Component.literal(" (+" + Math.round(fortuneValue) + fortuneType.symbol + " ")
                                     .append(Component.translatable(fortuneType.getTranslationKey()))
                                     .append(Component.literal(")"))
-                                    .withColor(fortuneType.color) : Component.empty()
+                                    .withColor(fortuneType.colour) : Component.empty()
                             ).append(rewardAmount > 1 ? Component.literal(" x" + reward.formatAmount(rewardAmount)) : Component.empty()).withColor(UnshatteredUtils.DARK_GRAY)
                     );
 

@@ -6,8 +6,8 @@ import io.github.moosyu.data.drops.DropData;
 import io.github.moosyu.data.handlers.DataPackRegistryHandler;
 import io.github.moosyu.player.skills.SkillTree;
 import io.github.moosyu.util.UnshatteredUtils;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -32,7 +32,7 @@ public final class PlayerSkillTreesAttachment {
     }
 
     public TreeData getOrCreateTreeData(Identifier treeId) {
-        return amounts.computeIfAbsent(treeId, _ -> new TreeData(0, UnshatteredUtils.Amount.ZERO, new HashMap<>()));
+        return amounts.computeIfAbsent(treeId, _ -> new TreeData(0, UnshatteredUtils.Amount.ZERO, new HashMap<>(), new HashMap<>()));
     }
 
     public int getPerkLevel(Identifier treeId, Identifier perkId) {
@@ -62,7 +62,7 @@ public final class PlayerSkillTreesAttachment {
             ).apply(instance, PlayerSkillTreesAttachment::new)
     );
 
-    public static final StreamCodec<ByteBuf, PlayerSkillTreesAttachment> STREAM_CODEC = StreamCodec.composite(
+    public static final StreamCodec<FriendlyByteBuf, PlayerSkillTreesAttachment> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.map(HashMap::new, Identifier.STREAM_CODEC, TreeData.STREAM_CODEC), data -> data.amounts,
             PlayerSkillTreesAttachment::new
     );
@@ -72,11 +72,13 @@ public final class PlayerSkillTreesAttachment {
         public UnshatteredUtils.Amount tokens;
         // integer is level of the perk bought
         public final HashMap<Identifier, Integer> purchasedPerks;
+        public final HashMap<PlayerPowderAttachment.Type, Integer> spentPowder;
 
-        public TreeData(int experience, UnshatteredUtils.Amount tokens, HashMap<Identifier, Integer> purchasedPerks) {
+        public TreeData(int experience, UnshatteredUtils.Amount tokens, HashMap<Identifier, Integer> purchasedPerks, HashMap<PlayerPowderAttachment.Type, Integer> spentPowder) {
             this.experience = experience;
             this.tokens = tokens;
             this.purchasedPerks = purchasedPerks;
+            this.spentPowder = spentPowder;
         }
 
         public void addExperience(ServerPlayer player, int addedExperience, Identifier treeId) {
@@ -144,26 +146,116 @@ public final class PlayerSkillTreesAttachment {
             player.syncData(UnshatteredAttachments.PLAYER_SKILL_TREES.get());
         }
 
-        public void addToken(int addedTokens) {
+        public void addTokens(int addedTokens) {
             this.tokens = new UnshatteredUtils.Amount(this.tokens.current() + addedTokens, this.tokens.total() + addedTokens);
         }
 
-        public static final Codec<HashMap<Identifier, Integer>> MAP_CODEC = Codec.unboundedMap(Identifier.CODEC, Codec.INT)
-                .xmap(HashMap::new, map -> map);
+        public void setTokens(int currentTokens, int totalTokens) {
+            this.tokens = new UnshatteredUtils.Amount(currentTokens, totalTokens);
+        }
 
+        /**
+         * @return whether or not the purcahse failed
+         */
+        public static boolean tryBuyPerk(ServerPlayer player, Identifier treeId, Identifier perkId) {
+            SkillTree tree = player.level().registryAccess()
+                    .lookupOrThrow(DataPackRegistryHandler.SKILL_TREES_REGISTRY_KEY)
+                    .getValue(treeId);
+
+            if (tree == null) {
+                return false;
+            }
+
+            SkillTree.Perk perk = null;
+            for (SkillTree.Perk candidate : tree.perks()) {
+                if (candidate.identifier().equals(perkId)) {
+                    perk = candidate;
+                    break;
+                }
+            }
+
+            if (perk == null) {
+                return false;
+            }
+
+            PlayerSkillTreesAttachment skillTrees = player.getData(UnshatteredAttachments.PLAYER_SKILL_TREES.get());
+            PlayerSkillTreesAttachment.TreeData treeData = skillTrees.getOrCreateTreeData(treeId);
+            int currentLevel = treeData.purchasedPerks.getOrDefault(perkId, 0);
+            if (currentLevel >= perk.maxLevel()) {
+                return false;
+            }
+
+            if (currentLevel == 0) {
+                if (perk.treeLevel() > 1 && perk.connections().stream()
+                        .noneMatch(id -> treeData.purchasedPerks.getOrDefault(id, 0) > 0)
+                ) {
+                    return false;
+                }
+            }
+
+            for (Map.Entry<Identifier, Integer> entry : treeData.purchasedPerks.entrySet()) {
+                if (entry.getValue() <= 0 || entry.getKey().equals(perkId)) {
+                    continue;
+                }
+
+                if (perk.exclusiveOf().map(exclusive -> exclusive.contains(entry.getKey())).orElse(false)) {
+                    return false;
+                }
+            }
+
+            for (SkillTree.Perk other : tree.perks()) {
+                if (other.identifier().equals(perkId) || treeData.purchasedPerks.getOrDefault(other.identifier(), 0) <= 0) {
+                    continue;
+                }
+
+                if (other.exclusiveOf().map(exclusive -> exclusive.contains(perkId)).orElse(false)) {
+                    return false;
+                }
+            }
+
+            if (currentLevel == 0) {
+                if (treeData.tokens.current() < 1) {
+                    return false;
+                }
+
+                treeData.tokens = new UnshatteredUtils.Amount(treeData.tokens.current() - 1, treeData.tokens.total());
+            } else {
+                int price = perk.priceForLevel(currentLevel + 1);
+                PlayerPowderAttachment powder = player.getData(UnshatteredAttachments.PLAYER_POWDER.get());
+                if (!powder.spend(perk.type(), price)) {
+                    return false;
+                }
+
+                treeData.spentPowder.merge(perk.type(), price, Integer::sum);
+                player.syncData(UnshatteredAttachments.PLAYER_POWDER.get());
+            }
+
+            treeData.purchasedPerks.put(perkId, currentLevel + 1);
+            player.syncData(UnshatteredAttachments.PLAYER_SKILL_TREES.get());
+            // update perks state
+            return true;
+        }
 
         public static final Codec<TreeData> CODEC = RecordCodecBuilder.create(instance ->
                 instance.group(
                         Codec.INT.fieldOf("experience").forGetter(data -> data.experience),
                         UnshatteredUtils.Amount.CODEC.fieldOf("tokens").forGetter(data -> data.tokens),
-                        MAP_CODEC.fieldOf("purchased_perks").forGetter(data -> data.purchasedPerks)
-                ).apply(instance, TreeData::new)
+                        Codec.unboundedMap(Identifier.CODEC, Codec.INT)
+                                .xmap(HashMap::new, map -> map)
+                                .fieldOf("purchased_perks")
+                                .forGetter(data -> data.purchasedPerks),
+                        Codec.unboundedMap(PlayerPowderAttachment.Type.CODEC, Codec.INT)
+                                .xmap(HashMap::new, map -> map)
+                                .fieldOf("spent_powder")
+                                .forGetter(data -> data.spentPowder)
+                        ).apply(instance, TreeData::new)
         );
 
-        public static final StreamCodec<ByteBuf, TreeData> STREAM_CODEC = StreamCodec.composite(
+        public static final StreamCodec<FriendlyByteBuf, TreeData> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, data -> data.experience,
                 UnshatteredUtils.Amount.STREAM_CODEC, data -> data.tokens,
                 ByteBufCodecs.map(HashMap::new, Identifier.STREAM_CODEC, ByteBufCodecs.VAR_INT), data -> data.purchasedPerks,
+                ByteBufCodecs.map(HashMap::new, PlayerPowderAttachment.Type.STREAM_CODEC, ByteBufCodecs.VAR_INT), data -> data.spentPowder,
                 TreeData::new
         );
     }

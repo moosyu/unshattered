@@ -736,6 +736,8 @@
   "misc.unshattered.progress": "Progress",
   "misc.unshattered.back": "Back",
   "misc.unshattered.reset": "Reset",
+  "misc.unshattered.yes": "Yes",
+  "misc.unshattered.no": "No",
 
   "gui.title.unshattered.inventory": "Inventory",
   "gui.title.unshattered.crafting": "Crafting",
@@ -824,7 +826,13 @@
   "screen.unshattered.skill_tree.not_enough": "You don't have enough",
   "screen.unshattered.skill_tree.access_to_ch": "Access to the Crystal Hollows",
   "screen.unshattered.skill_tree.requires": "Requires",
-  "screen.unshattered.skill_tree.reset_confirmation": "Are you sure you want to reset your skill tree?",
+  "screen.unshattered.skill_tree.reset_confirmation": "Reset Skill Tree",
+  "screen.unshattered.skill_tree.reset_confirmation_text": "Are you sure you want to reset your skill tree?",
+  "screen.unshattered.skill_tree.reset_confirmation_details": "Resets your skill tree perk selections, reimbursing the costs of each perk.",
+  "screen.unshattered.skill_tree.you_will": "You will",
+  "screen.unshattered.skill_tree.keep": "keep",
+  "screen.unshattered.skill_tree.experience": "any skill tree experience that you've earned.",
+  "screen.unshattered.skill_tree.reimbursed": "You will be reimbursed with",
 
   "widget.unshattered.narration.scroller": "Scroller Widget",
   "widget.unshattered.narration.shop_item": "Shop Item",

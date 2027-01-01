@@ -28,10 +28,8 @@ public class TokensCommand {
 
                                             PlayerSkillTreesAttachment skillTrees = player.getData(UnshatteredAttachments.PLAYER_SKILL_TREES.get());
                                             Identifier treeId = IdentifierArgument.getId(context, "identifier");
-                                            PlayerSkillTreesAttachment.TreeData treeData = skillTrees.getOrCreateTreeData(treeId);
-
                                             int amount = IntegerArgumentType.getInteger(context, "amount");
-                                            skillTrees.amounts.put(treeId, new PlayerSkillTreesAttachment.TreeData(treeData.experience, new UnshatteredUtils.Amount(amount, amount), treeData.purchasedPerks));
+                                            skillTrees.getOrCreateTreeData(treeId).tokens = new UnshatteredUtils.Amount(amount, amount);
                                             player.syncData(UnshatteredAttachments.PLAYER_SKILL_TREES.get());
                                             context.getSource().sendSuccess(() -> Component.literal("tokens set to " + amount), false);
                                             return 1;

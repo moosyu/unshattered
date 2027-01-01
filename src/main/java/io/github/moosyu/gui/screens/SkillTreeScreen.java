@@ -194,7 +194,7 @@ public class SkillTreeScreen extends SimpleScreen {
 
             lines.add(Component.translatable("misc.unshattered.level").withColor(UnshatteredUtils.GRAY).append(": ").append(Component.literal(currentLevel + "/" + hovered.maxLevel()).withColor(UnshatteredUtils.DARK_GRAY)));
 
-            if (treeData.purchasedPerks.get(hovered.identifier()) < hovered.maxLevel()) {
+            if (currentLevel < hovered.maxLevel()) {
                 lines.add(Component.empty());
                 lines.add(Component.translatable("misc.unshattered.cost").withColor(UnshatteredUtils.GRAY));
             }
@@ -234,7 +234,7 @@ public class SkillTreeScreen extends SimpleScreen {
 
             } else if (currentLevel < hovered.maxLevel()) {
                 int nextLevelPrice = hovered.levelFormula().map(formula -> formula.priceFor(currentLevel + 1)).orElse(0);
-                MutableComponent powderName = Component.translatable("skill_tree.powder." + treeId.getNamespace() + "." + hovered.type().name().toLowerCase(Locale.ROOT));
+                MutableComponent powderName = PlayerPowderAttachment.Type.getComponent(hovered.type());
 
                 title.withColor(UnshatteredUtils.YELLOW);
 

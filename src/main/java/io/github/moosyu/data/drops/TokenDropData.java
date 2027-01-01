@@ -24,7 +24,7 @@ public record TokenDropData(Identifier treeId, int amount) implements DropReward
     @Override
     public float grant(ServerPlayer player, RandomSource random, @Nullable Double fortuneAmount, float modifiedPercentage) {
         PlayerSkillTreesAttachment skillTreesAttachment = player.getData(UnshatteredAttachments.PLAYER_SKILL_TREES.get());
-        skillTreesAttachment.getOrCreateTreeData(treeId).addToken(amount);
+        skillTreesAttachment.getOrCreateTreeData(treeId).addTokens(amount);
         player.syncData(UnshatteredAttachments.PLAYER_SKILL_TREES.get());
 
         return amount;

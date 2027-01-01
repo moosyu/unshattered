@@ -25,8 +25,8 @@ public final class PlayerSkillsAttachment {
     public record LevelReward(UnshatteredAttributeValue attribute, double amount) {
         public Component getComponent() {
             return Component.literal("    " + ((amount == Math.floor(amount)) ? String.valueOf((long) amount) : String.valueOf(amount)) + (attribute.percentage ? "%" : "")).withColor(0xFF00FF24)
-                    .append(Component.literal(" " + attribute.symbol + " ").withColor(attribute.color))
-                    .append(Component.translatable(attribute.getTranslationKey()).withColor(attribute.color));
+                    .append(Component.literal(" " + attribute.symbol + " ").withColor(attribute.colour))
+                    .append(Component.translatable(attribute.getTranslationKey()).withColor(attribute.colour));
         }
     }
 
@@ -358,8 +358,8 @@ public final class PlayerSkillsAttachment {
 
     private static Component attributeGainMessage(UnshatteredAttributeValue attribute, double amount) {
         return Component.literal("    " + ((amount == Math.floor(amount)) ? String.valueOf((long) amount) : String.valueOf(amount)) + (attribute.percentage ? "%" : "")).withColor(0xFF00FF24)
-                .append(Component.literal(" " + attribute.symbol + " ").withColor(attribute.color)
-                        .append(Component.translatable(attribute.getTranslationKey()).withColor(attribute.color)));
+                .append(Component.literal(" " + attribute.symbol + " ").withColor(attribute.colour)
+                        .append(Component.translatable(attribute.getTranslationKey()).withColor(attribute.colour)));
     }
 
     // both codecs are pretty weird because i found them in different places online

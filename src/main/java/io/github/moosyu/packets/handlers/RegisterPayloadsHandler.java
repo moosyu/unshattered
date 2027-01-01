@@ -297,7 +297,7 @@ public class RegisterPayloadsHandler {
                         return;
                     }
 
-                    boolean purchased = UnshatteredUtils.tryBuyPerk(serverPlayer, data.treeId(), data.perkId());
+                    boolean purchased = PlayerSkillTreesAttachment.TreeData.tryBuyPerk(serverPlayer, data.treeId(), data.perkId());
                     PacketDistributor.sendToPlayer(serverPlayer, new ClientsidePlayerSoundEffectPacket(
                             BuiltInRegistries.SOUND_EVENT.wrapAsHolder(purchased ? SoundEvents.NOTE_BLOCK_PLING.value() : SoundEvents.VILLAGER_NO),
                             0.5f,
@@ -320,6 +320,25 @@ public class RegisterPayloadsHandler {
                                 Component.translatable("screen.unshattered.sack_of_sacks")
                         ));
                     }
+                })
+        );
+
+        registrar.playToServer(ResetSkillTreePacket.TYPE,
+                ResetSkillTreePacket.STREAM_CODEC,
+                (data, context) -> context.enqueueWork(() -> {
+                    Player player = context.player();
+                    PlayerPowderAttachment powderAttachment = player.getData(UnshatteredAttachments.PLAYER_POWDER.get());
+                    PlayerSkillTreesAttachment.TreeData treeData = player.getData(UnshatteredAttachments.PLAYER_SKILL_TREES.get()).getOrCreateTreeData(data.treeId());
+
+                    treeData.purchasedPerks.clear();
+                    treeData.spentPowder.forEach((type, amountSpent) -> {
+                        int current = powderAttachment.getCurrent(type);
+                        int total = powderAttachment.getTotal(type);
+
+                        powderAttachment.set(type, amountSpent + current, total);
+                    });
+
+                    treeData.setTokens(treeData.tokens.total(), treeData.tokens.total());
                 })
         );
     }

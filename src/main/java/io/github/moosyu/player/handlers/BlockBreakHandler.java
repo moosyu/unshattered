@@ -248,7 +248,7 @@ public class BlockBreakHandler {
                 player.sendSystemMessage(
                         Component.translatable(player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty() ? "breaking_power.messages.unshattered.hand" : "breaking_power.messages.unshattered.tool")
                                 .append(Component.translatable("breaking_power.messages.unshattered.generic_breaking_power_requirment_start"))
-                                .append(Component.literal(requiredBreakingPower + UnshatteredAttributeValue.BREAKING_POWER.symbol).withColor(UnshatteredAttributeValue.BREAKING_POWER.color))
+                                .append(Component.literal(requiredBreakingPower + UnshatteredAttributeValue.BREAKING_POWER.symbol).withColor(UnshatteredAttributeValue.BREAKING_POWER.colour))
                                 .append(Component.translatable("breaking_power.messages.unshattered.generic_breaking_power_requirment_end"))
                                 .append(".")
                 );

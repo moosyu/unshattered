@@ -1,7 +1,6 @@
 package io.github.moosyu.items;
 
 import com.mojang.serialization.Codec;
-import io.github.moosyu.util.UnshatteredUtils;
 
 public enum UnshatteredRarity {
     COMMON(0xFFFFFF),
@@ -13,14 +12,14 @@ public enum UnshatteredRarity {
     DIVINE(0x55FFFF),
     SPECIAL(0xFF5555);
 
-    private final int color;
+    private final int colour;
 
-    UnshatteredRarity(int color) {
-        this.color = color;
+    UnshatteredRarity(int colour) {
+        this.colour = colour;
     }
 
     public int getColour() {
-        return color;
+        return colour;
     }
 
     public static final Codec<UnshatteredRarity> CODEC = Codec.STRING.xmap(UnshatteredRarity::valueOf, UnshatteredRarity::name);

@@ -53,18 +53,18 @@ public enum UnshatteredAttributeValue {
     public final String id;
     public final String symbol;
     public final double def, min, max;
-    public final int color;
+    public final int colour;
     public DeferredHolder<Attribute, Attribute> holder;
     public final boolean visible, offensive, percentage;
     private static Map<Attribute, UnshatteredAttributeValue> attributeMap;
 
-    UnshatteredAttributeValue(String id, String symbol, double def, double min, double max, int color, boolean visible, boolean offensive, boolean percentage) {
+    UnshatteredAttributeValue(String id, String symbol, double def, double min, double max, int colour, boolean visible, boolean offensive, boolean percentage) {
         this.id = id;
         this.symbol = symbol;
         this.def = def;
         this.min = min;
         this.max = max;
-        this.color = color;
+        this.colour = colour;
         this.visible = visible;
         this.offensive = offensive;
         this.percentage = percentage;
