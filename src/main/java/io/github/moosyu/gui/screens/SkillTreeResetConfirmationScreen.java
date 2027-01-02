@@ -38,16 +38,16 @@ public class SkillTreeResetConfirmationScreen extends SimpleScreen {
     private static final Component REIMBURSEMENT_PREFIX = Component.literal(" - ").withColor(UnshatteredUtils.DARK_GRAY);
 
     private final TabBar tabBar;
-    private final PlayerSkillTreesAttachment.@Nullable TreeData treeData;
     private final @Nullable SkillTree skillTree;
     private final Identifier treeId;
+    private final List<FormattedCharSequence> reimbursementLines = new ArrayList<>();
 
     private List<FormattedCharSequence> keepLines;
     private List<FormattedCharSequence> confirmLines;
-    private final List<FormattedCharSequence> reimbursementLines = new ArrayList<>();
     private int keepY;
     private int reimbursementY;
     private int confirmY;
+    private PlayerSkillTreesAttachment.@Nullable TreeData treeData;
 
     public SkillTreeResetConfirmationScreen(Identifier treeId) {
         super(Component.translatable("screen.unshattered.skill_tree.reset_confirmation"),
@@ -106,9 +106,7 @@ public class SkillTreeResetConfirmationScreen extends SimpleScreen {
         confirmY = reimbursementY + reimbursementHeight + reimbursementGap;
         int buttonY = confirmY + confirmHeight + buttonGap;
 
-        addRenderableWidget(Button.builder(Component.translatable("misc.unshattered.yes"), _ -> {
-            ClientPacketDistributor.sendToServer(new ResetSkillTreePacket(treeId));
-        }).pos((backgroundTopLeft.x + WIDTH / 2) - (BUTTON_WIDTH / 2), buttonY).size(BUTTON_WIDTH, BUTTON_HEIGHT).build());
+        addRenderableWidget(Button.builder(Component.translatable("misc.unshattered.yes"), _ -> ClientPacketDistributor.sendToServer(new ResetSkillTreePacket(treeId))).pos((backgroundTopLeft.x + WIDTH / 2) - (BUTTON_WIDTH / 2), buttonY).size(BUTTON_WIDTH, BUTTON_HEIGHT).build());
     }
 
     private void buildReimbursementLines() {
@@ -175,5 +173,14 @@ public class SkillTreeResetConfirmationScreen extends SimpleScreen {
     public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         tabBar.displayIcons(graphics, mouseX, mouseY);
+    }
+
+    public void refresh() {
+        if (minecraft.player == null) {
+            return;
+        }
+
+        treeData = minecraft.player.getData(UnshatteredAttachments.PLAYER_SKILL_TREES.get()).getOrCreateTreeData(treeId);
+        rebuildWidgets();
     }
 }

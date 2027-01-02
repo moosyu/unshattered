@@ -7,16 +7,57 @@ import io.github.moosyu.data.attachments.PlayerPowderAttachment;
 import io.github.moosyu.data.drops.DropData;
 import io.github.moosyu.data.drops.ForgeSlotsDropData;
 import io.github.moosyu.data.drops.TokenDropData;
+import io.github.moosyu.packets.AttemptBuyPerkPacket;
 import io.github.moosyu.util.UnshatteredUtils;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
-public record SkillTree(List<Perk> perks, int levels, int colour, SkillTreeReward... rewards) {
+public record SkillTree(List<Perk> perks, int levels, int colour, List<PlayerPowderAttachment.Type> powderTypes, List<SkillTreeReward> rewards) {
+    // might start doing these because lowkey lists look so ugly to define
+    public static class Builder {
+        private final int levels;
+        private final int colour;
+        private final List<Perk> perks = new ArrayList<>();
+        private final List<PlayerPowderAttachment.Type> powderTypes = new ArrayList<>();
+        private final List<SkillTreeReward> rewards = new ArrayList<>();
+
+        public Builder(int levels, int colour) {
+            this.levels = levels;
+            this.colour = colour;
+        }
+
+        public Builder addPerk(Perk perk) {
+            perks.add(perk);
+
+            return this;
+        }
+
+        public Builder addPowderType(PlayerPowderAttachment.Type powderType) {
+            powderTypes.add(powderType);
+
+            return this;
+        }
+
+        public Builder addReward(SkillTreeReward reward) {
+            rewards.add(reward);
+
+            return this;
+        }
+
+        public SkillTree build() {
+            return new SkillTree(perks, levels, colour, powderTypes, rewards);
+        }
+    }
+
     /**
      * @param levelFormula optional formula used to calculate the price for a level
      * @param exclusiveOf other perks that cant be bought for this to be bought
@@ -60,6 +101,23 @@ public record SkillTree(List<Perk> perks, int levels, int colour, SkillTreeRewar
                                 .forGetter(Perk::connections)
                 ).apply(instance, Perk::new)
         );
+
+        private static final StreamCodec<ByteBuf, HashSet<Identifier>> ID_SET_STREAM_CODEC = ByteBufCodecs.collection(HashSet::new, Identifier.STREAM_CODEC);
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, Perk> STREAM_CODEC = StreamCodec.composite(
+                Identifier.STREAM_CODEC, Perk::identifier,
+                ByteBufCodecs.fromCodec(PlayerPowderAttachment.Type.CODEC), Perk::type,
+                ByteBufCodecs.optional(ByteBufCodecs.fromCodecWithRegistries(PerkFormulas.CODEC)), Perk::levelFormula,
+                ByteBufCodecs.VAR_INT, Perk::treeLevel,
+                ByteBufCodecs.VAR_INT, Perk::maxLevel,
+                ByteBufCodecs.optional(ID_SET_STREAM_CODEC), Perk::exclusiveOf,
+                ID_SET_STREAM_CODEC, Perk::connections,
+                Perk::new
+        );
+    }
+
+    public static MutableComponent getSkillTreeName(Identifier treeId) {
+        return Component.translatable("skill_tree." + treeId.getNamespace() + "." + treeId.getPath());
     }
 
     public static MutableComponent getTokenComponent(Identifier treeId, boolean plural) {
@@ -87,12 +145,34 @@ public record SkillTree(List<Perk> perks, int levels, int colour, SkillTreeRewar
     /**
      * @param extraRewards like named rewards, for example unlocking areas
      */
-    public record SkillTreeReward(List<DropData> dropData, Component... extraRewards) {
+    public record SkillTreeReward(List<DropData> dropData, List<Component> extraRewards) {
+        public static class Builder {
+            private final List<DropData> dropData = new ArrayList<>();
+            private final List<Component> extraRewards = new ArrayList<>();
+
+            public Builder addDropData(DropData dropData) {
+                this.dropData.add(dropData);
+
+                return this;
+            }
+
+            public Builder addExtraReward(Component component) {
+                this.extraRewards.add(component);
+
+                return this;
+            }
+
+            public SkillTreeReward build() {
+                return new SkillTreeReward(dropData, extraRewards);
+            }
+        }
+
         public static final Codec<SkillTreeReward> CODEC = RecordCodecBuilder.create(instance ->
                 instance.group(
                         DropData.CODEC.listOf().fieldOf("drop_data").forGetter(SkillTreeReward::dropData),
-                        ComponentSerialization.CODEC.listOf().optionalFieldOf("extra_rewards").forGetter(reward -> Optional.of(List.of(reward.extraRewards)))
-                ).apply(instance, (data, extraRewards) -> extraRewards.map(componentList -> new SkillTreeReward(data, componentList.toArray(Component[]::new))).orElseGet(() -> new SkillTreeReward(data))));
+                        ComponentSerialization.CODEC.listOf().optionalFieldOf("extra_rewards").forGetter(skillTreeReward -> Optional.of(skillTreeReward.extraRewards))
+                ).apply(instance, (dropData, extraRewards) -> new SkillTreeReward(dropData, extraRewards.orElse(List.of())))
+        );
     }
 
     public static final Codec<SkillTree> CODEC = RecordCodecBuilder.<SkillTree>create(instance ->
@@ -100,10 +180,11 @@ public record SkillTree(List<Perk> perks, int levels, int colour, SkillTreeRewar
                     Perk.CODEC.listOf().fieldOf("perks").forGetter(SkillTree::perks),
                     Codec.INT.fieldOf("levels").forGetter(SkillTree::levels),
                     Codec.INT.fieldOf("colour").forGetter(SkillTree::colour),
-                    SkillTreeReward.CODEC.listOf().fieldOf("rewards").forGetter(tree -> List.of(tree.rewards()))
-            ).apply(instance, (perks, levels, colour, rewards) -> new SkillTree(perks, levels, colour, rewards.toArray(SkillTreeReward[]::new)))
-    ).validate(tree -> tree.rewards().length == tree.levels()
+                    PlayerPowderAttachment.Type.CODEC.listOf().fieldOf("powder_types").forGetter(SkillTree::powderTypes),
+                    SkillTreeReward.CODEC.listOf().fieldOf("rewards").forGetter(SkillTree::rewards)
+            ).apply(instance, SkillTree::new)
+    ).validate(tree -> tree.rewards().size() == tree.levels()
             ? DataResult.success(tree)
-            : DataResult.error(() -> "expected " + tree.levels() + " rewards but got " + tree.rewards().length)
+            : DataResult.error(() -> "expected " + tree.levels() + " rewards but got " + tree.rewards().size())
     );
 }

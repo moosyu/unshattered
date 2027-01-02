@@ -53,6 +53,7 @@ public class RegisterPayloadsHandler {
         registrar.playToClient(WeakHitSoundEffectPacket.TYPE, WeakHitSoundEffectPacket.STREAM_CODEC);
         registrar.playToClient(ClientsidePlayerSoundEffectPacket.TYPE, ClientsidePlayerSoundEffectPacket.STREAM_CODEC);
         registrar.playToClient(FishApproachingSyncPacket.TYPE, FishApproachingSyncPacket.STREAM_CODEC);
+        registrar.playToClient(SkillTreeResetDonePacket.TYPE, SkillTreeResetDonePacket.STREAM_CODEC);
 
         registrar.playToServer(OpenTalismanBagPacket.TYPE,
                 OpenTalismanBagPacket.STREAM_CODEC,
@@ -297,7 +298,7 @@ public class RegisterPayloadsHandler {
                         return;
                     }
 
-                    boolean purchased = PlayerSkillTreesAttachment.TreeData.tryBuyPerk(serverPlayer, data.treeId(), data.perkId());
+                    boolean purchased = PlayerSkillTreesAttachment.TreeData.tryBuyPerk(serverPlayer, data.treeId(), data.perk());
                     PacketDistributor.sendToPlayer(serverPlayer, new ClientsidePlayerSoundEffectPacket(
                             BuiltInRegistries.SOUND_EVENT.wrapAsHolder(purchased ? SoundEvents.NOTE_BLOCK_PLING.value() : SoundEvents.VILLAGER_NO),
                             0.5f,
@@ -339,6 +340,11 @@ public class RegisterPayloadsHandler {
                     });
 
                     treeData.setTokens(treeData.tokens.total(), treeData.tokens.total());
+
+                    player.syncData(UnshatteredAttachments.PLAYER_POWDER.get());
+                    player.syncData(UnshatteredAttachments.PLAYER_SKILL_TREES.get());
+
+                    context.reply(new SkillTreeResetDonePacket());
                 })
         );
     }

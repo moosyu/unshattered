@@ -81,7 +81,7 @@ public class InfoBarLayer implements GuiLayer {
                     .append("  ⏣ ")
                     .append(Component.translatable(Region.getRegionTranslationKey(regionKey)).withColor(region.colour()))
                     .append("  ")
-                    .append(Component.literal(temperatureType.getSymbol() + UnshatteredUtils.oneDecimalFormat.format(playerTemperature))
+                    .append(Component.literal(temperatureType.getSymbol() + UnshatteredUtils.ONE_DECIMAL_FORMAT.format(playerTemperature))
                             .withColor(temperatureType.getColour())
                     );
         }

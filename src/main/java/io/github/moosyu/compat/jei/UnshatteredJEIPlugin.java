@@ -38,6 +38,7 @@ public class UnshatteredJEIPlugin implements IModPlugin {
     @Override
     public void onRuntimeAvailable(IJeiRuntime runtime) {
         runtime.getRecipeManager().hideRecipeCategory(RecipeTypes.SMITHING);
+
     }
 
     @Override

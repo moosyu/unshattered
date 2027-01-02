@@ -401,7 +401,7 @@ public class ItemTooltipHandler {
     }
 
     private static String formatBonus(double amount, boolean percentage, boolean truncate) {
-        return "+" + (truncate ? String.valueOf((int) amount) : UnshatteredUtils.oneDecimalFormat.format(amount)) + (percentage ? "%" : "");
+        return "+" + (truncate ? String.valueOf((int) amount) : UnshatteredUtils.ONE_DECIMAL_FORMAT.format(amount)) + (percentage ? "%" : "");
     }
 
     private static @Nullable Component damageSuffix(double active, double inactive) {

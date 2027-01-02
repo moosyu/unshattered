@@ -47,6 +47,19 @@
     },
     {
       "block_pos": [
+        -10,
+        65,
+        0
+      ],
+      "block_state": {
+        "Name": "unshattered:breakable_spruce_log",
+        "Properties": {
+          "axis": "y"
+        }
+      }
+    },
+    {
+      "block_pos": [
         -9,
         66,
         0
@@ -63,7 +76,7 @@
     {
       "block_pos": [
         -10,
-        65,
+        64,
         0
       ],
       "block_state": {
@@ -83,19 +96,6 @@
         "Name": "unshattered:breakable_spruce_log",
         "Properties": {
           "axis": "x"
-        }
-      }
-    },
-    {
-      "block_pos": [
-        -10,
-        64,
-        0
-      ],
-      "block_state": {
-        "Name": "unshattered:breakable_spruce_log",
-        "Properties": {
-          "axis": "y"
         }
       }
     },

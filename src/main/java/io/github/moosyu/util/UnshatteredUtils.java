@@ -15,7 +15,6 @@ import io.github.moosyu.data.components.ItemCharges;
 import io.github.moosyu.data.components.UnshatteredDataComponents;
 import io.github.moosyu.data.drops.BlockBreakData;
 import io.github.moosyu.data.drops.DropData;
-import io.github.moosyu.data.handlers.DataPackRegistryHandler;
 import io.github.moosyu.player.fishing.FishingCondition;
 import io.github.moosyu.player.fishing.FishingEntry;
 import io.github.moosyu.player.fishing.FishingWeightEntry;
@@ -25,7 +24,6 @@ import io.github.moosyu.entities.UnshatteredEntities;
 import io.github.moosyu.items.ItemType;
 import io.github.moosyu.items.SackItem;
 import io.github.moosyu.items.UnshatteredRarity;
-import io.github.moosyu.player.skills.SkillTree;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.gui.Font;
 import net.minecraft.core.BlockPos;
@@ -79,7 +77,7 @@ public final class UnshatteredUtils {
     public record AttributeGroup(Holder<Attribute> attributeHolder, AttributeModifier modifier) {}
 
     // text stuff
-    public static DecimalFormat oneDecimalFormat = new DecimalFormat("0.#");
+    public static DecimalFormat ONE_DECIMAL_FORMAT = new DecimalFormat("0.#");
     public static final int BLACK = 0xFF000000;
     public static final int DARK_BLUE = 0xFF0000AA;
     public static final int DARK_GREEN = 0xFF00AA00;

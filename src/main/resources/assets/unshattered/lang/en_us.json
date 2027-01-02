@@ -589,6 +589,8 @@
 
   "skills.message.unshattered.level_up": "SKILL LEVEL UP",
 
+  "skill_tree.unshattered.heart_of_the_mountain": "Heart of the Mountain",
+  "skill_tree.unshattered.heart_of_the_forest": "Heart of the Forest",
   "skill_tree.name.unshattered.hotm_mining_speed": "Mining Speed",
   "skill_tree.name.unshattered.hotm_mining_speed_boost": "Mining Speed Boost",
   "skill_tree.name.unshattered.hotm_precision_mining": "Precision Mining",
@@ -636,8 +638,6 @@
   "skill_tree.powder.unshattered.desert_whispers": "Desert Whispers",
 
   "skill_tree.reward.unshattered.forge_slot": "Forge Slot",
-
-  "skill_tree.tabs.unshattered.hotm": "Heart of the Mountain",
 
   "rarity.unshattered.common": "Common",
   "rarity.unshattered.uncommon": "Uncommon",

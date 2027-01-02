@@ -9,7 +9,9 @@ import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 public final class TabBar {
@@ -76,9 +78,8 @@ public final class TabBar {
         }
 
         for (PlacedTab placedTab : placedTabs) {
-            if (mouseX >= placedTab.x() && mouseX < placedTab.x() + TAB_SIZE
-                    && mouseY >= placedTab.y() && mouseY < placedTab.y() + placedTab.height()) {
-                graphics.setTooltipForNextFrame(Minecraft.getInstance().font, placedTab.unshatteredTab().tooltip(), mouseX, mouseY);
+            if (mouseX >= placedTab.x() && mouseX < placedTab.x() + TAB_SIZE && mouseY >= placedTab.y() && mouseY < placedTab.y() + placedTab.height()) {
+                graphics.setTooltipForNextFrame(Minecraft.getInstance().font, placedTab.unshatteredTab().tooltip().get(), Optional.empty(), mouseX, mouseY);
                 break;
             }
         }

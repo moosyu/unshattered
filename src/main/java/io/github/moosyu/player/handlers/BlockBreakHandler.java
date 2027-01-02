@@ -246,7 +246,7 @@ public class BlockBreakHandler {
             PlayerStateAttachment playerStateAttachment = player.getData(UnshatteredAttachments.PLAYER_STATE);
             if (!playerStateAttachment.isFailedMessageFired()) {
                 player.sendSystemMessage(
-                        Component.translatable(player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty() ? "breaking_power.messages.unshattered.hand" : "breaking_power.messages.unshattered.tool")
+                        Component.translatable(player.getItemInHand(InteractionHand.MAIN_HAND).isEmpty() ? "breaking_power.messages.unshattered.hand" : "breaking_power.messages.unshattered.tool").withColor(UnshatteredUtils.RED)
                                 .append(Component.translatable("breaking_power.messages.unshattered.generic_breaking_power_requirment_start"))
                                 .append(Component.literal(requiredBreakingPower + UnshatteredAttributeValue.BREAKING_POWER.symbol).withColor(UnshatteredAttributeValue.BREAKING_POWER.colour))
                                 .append(Component.translatable("breaking_power.messages.unshattered.generic_breaking_power_requirment_end"))

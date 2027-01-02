@@ -81,17 +81,23 @@ public final class PlayerSkillTreesAttachment {
             this.spentPowder = spentPowder;
         }
 
+        public int getLevel() {
+            int level = 0;
+
+            while (level < SKILL_TREE_EXPERIENCE_TABLE.length && experience >= SKILL_TREE_EXPERIENCE_TABLE[level]) {
+                level++;
+            }
+
+            return level;
+        }
+
         public void addExperience(ServerPlayer player, int addedExperience, Identifier treeId) {
             if (addedExperience <= 0) {
                 return;
             }
 
             int newExperience = experience + addedExperience;
-            int previousLevel = 0;
-
-            while (previousLevel < SKILL_TREE_EXPERIENCE_TABLE.length && experience >= SKILL_TREE_EXPERIENCE_TABLE[previousLevel]) {
-                previousLevel++;
-            }
+            int previousLevel = getLevel();
 
             int newLevel = previousLevel;
             while (newLevel < SKILL_TREE_EXPERIENCE_TABLE.length && newExperience >= SKILL_TREE_EXPERIENCE_TABLE[newLevel]) {
@@ -107,9 +113,9 @@ public final class PlayerSkillTreesAttachment {
                     borderBar.repeat("▬", 60);
                     Component rewardBase = Component.literal("    ").append("+").withColor(UnshatteredUtils.DARK_GRAY);
 
-                    for (int level = previousLevel; level < newLevel && level < skillTree.rewards().length; level++) {
+                    for (int level = previousLevel; level < newLevel && level < skillTree.rewards().size(); level++) {
                         int tier = level + 1;
-                        SkillTree.SkillTreeReward reward = skillTree.rewards()[level];
+                        SkillTree.SkillTreeReward reward = skillTree.rewards().get(level);
 
                         player.sendSystemMessage(Component.literal(borderBar.toString()).withColor(skillTree.colour()));
 
@@ -157,7 +163,7 @@ public final class PlayerSkillTreesAttachment {
         /**
          * @return whether or not the purcahse failed
          */
-        public static boolean tryBuyPerk(ServerPlayer player, Identifier treeId, Identifier perkId) {
+        public static boolean tryBuyPerk(ServerPlayer player, Identifier treeId, SkillTree.Perk perk) {
             SkillTree tree = player.level().registryAccess()
                     .lookupOrThrow(DataPackRegistryHandler.SKILL_TREES_REGISTRY_KEY)
                     .getValue(treeId);
@@ -166,21 +172,14 @@ public final class PlayerSkillTreesAttachment {
                 return false;
             }
 
-            SkillTree.Perk perk = null;
-            for (SkillTree.Perk candidate : tree.perks()) {
-                if (candidate.identifier().equals(perkId)) {
-                    perk = candidate;
-                    break;
-                }
-            }
+            PlayerSkillTreesAttachment skillTrees = player.getData(UnshatteredAttachments.PLAYER_SKILL_TREES.get());
+            PlayerSkillTreesAttachment.TreeData treeData = skillTrees.getOrCreateTreeData(treeId);
 
-            if (perk == null) {
+            if (perk.treeLevel() > treeData.getLevel()) {
                 return false;
             }
 
-            PlayerSkillTreesAttachment skillTrees = player.getData(UnshatteredAttachments.PLAYER_SKILL_TREES.get());
-            PlayerSkillTreesAttachment.TreeData treeData = skillTrees.getOrCreateTreeData(treeId);
-            int currentLevel = treeData.purchasedPerks.getOrDefault(perkId, 0);
+            int currentLevel = treeData.purchasedPerks.getOrDefault(perk.identifier(), 0);
             if (currentLevel >= perk.maxLevel()) {
                 return false;
             }
@@ -194,7 +193,7 @@ public final class PlayerSkillTreesAttachment {
             }
 
             for (Map.Entry<Identifier, Integer> entry : treeData.purchasedPerks.entrySet()) {
-                if (entry.getValue() <= 0 || entry.getKey().equals(perkId)) {
+                if (entry.getValue() <= 0 || entry.getKey().equals(perk.identifier())) {
                     continue;
                 }
 
@@ -204,11 +203,11 @@ public final class PlayerSkillTreesAttachment {
             }
 
             for (SkillTree.Perk other : tree.perks()) {
-                if (other.identifier().equals(perkId) || treeData.purchasedPerks.getOrDefault(other.identifier(), 0) <= 0) {
+                if (other.identifier().equals(perk.identifier()) || treeData.purchasedPerks.getOrDefault(other.identifier(), 0) <= 0) {
                     continue;
                 }
 
-                if (other.exclusiveOf().map(exclusive -> exclusive.contains(perkId)).orElse(false)) {
+                if (other.exclusiveOf().map(exclusive -> exclusive.contains(perk.identifier())).orElse(false)) {
                     return false;
                 }
             }
@@ -230,7 +229,7 @@ public final class PlayerSkillTreesAttachment {
                 player.syncData(UnshatteredAttachments.PLAYER_POWDER.get());
             }
 
-            treeData.purchasedPerks.put(perkId, currentLevel + 1);
+            treeData.purchasedPerks.put(perk.identifier(), currentLevel + 1);
             player.syncData(UnshatteredAttachments.PLAYER_SKILL_TREES.get());
             // update perks state
             return true;

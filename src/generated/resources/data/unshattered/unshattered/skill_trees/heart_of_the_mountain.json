@@ -192,6 +192,9 @@
       "tree_level": 5
     }
   ],
+  "powder_types": [
+    "mithril_powder"
+  ],
   "rewards": [
     {
       "drop_data": [

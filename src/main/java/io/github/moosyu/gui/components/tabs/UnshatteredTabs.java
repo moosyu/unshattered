@@ -16,77 +16,86 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 public class UnshatteredTabs {
-    public record UnshatteredTab(String id, TabIcon icon, Component tooltip, Runnable onClick) {}
+    public record UnshatteredTab(String id, TabIcon icon, Runnable onClick, Supplier<List<Component>> tooltip) {
+        public UnshatteredTab(String id, TabIcon icon, Runnable onClick, Component... lines) {
+            this(id, icon, onClick, () -> List.of(lines));
+        }
+    }
 
     public static final UnshatteredTab INVENTORY = new UnshatteredTab("inventory",
             TabIcon.item(Items.IRON_CHESTPLATE),
-            Component.translatable("container.inventory"),
             () -> {
                 Minecraft minecraft = Minecraft.getInstance();
                 if (minecraft.player != null) {
                     closeContainerKeepScreen();
                     minecraft.setScreen(new InventoryScreen(minecraft.player));
-                }
-    });
+                }},
+            Component.translatable("container.inventory")
+    );
 
     public static final UnshatteredTab CRAFTING = new UnshatteredTab("crafting",
             TabIcon.item(Items.CRAFTING_TABLE),
-            Component.translatable("container.unshattered.crafting"),
             () -> {
                 closeContainerKeepScreen();
                 ClientPacketDistributor.sendToServer(new OpenCraftingPacket());
-    });
+                },
+            Component.translatable("container.unshattered.crafting")
+    );
 
     public static final UnshatteredTab STORAGE = new UnshatteredTab("storage",
             TabIcon.item(Items.CHEST),
-            Component.translatable("container.unshattered.storage"),
             () -> {
                 closeContainerKeepScreen();
                 ClientPacketDistributor.sendToServer(new OpenStoragePacket());
-    });
+                },
+            Component.translatable("container.unshattered.storage")
+    );
 
     public static final UnshatteredTab TALISMAN_BAG = new UnshatteredTab("talisman_bag",
             TabIcon.item(Items.ENDER_CHEST),
-            Component.translatable("container.unshattered.talisman_bag"),
             () -> {
                 closeContainerKeepScreen();
                 ClientPacketDistributor.sendToServer(new OpenTalismanBagPacket());
-    });
+                },
+            Component.translatable("container.unshattered.talisman_bag")
+    );
 
     public static final UnshatteredTab STATS = new UnshatteredTab("stats",
             TabIcon.item(Items.BOOK),
-            Component.translatable("screen.unshattered.stats"),
-            () -> openClientScreen(StatsScreen::new)
+            () -> openClientScreen(StatsScreen::new),
+            Component.translatable("screen.unshattered.stats")
     );
 
     public static final UnshatteredTab SKILLS = new UnshatteredTab("skills",
             TabIcon.item(Items.ENCHANTED_BOOK),
-            Component.translatable("screen.unshattered.skills"),
-            () -> openClientScreen(SkillsScreen::new)
+            () -> openClientScreen(SkillsScreen::new),
+            Component.translatable("screen.unshattered.skills")
     );
 
     public static final UnshatteredTab PETS = new UnshatteredTab("pets",
             TabIcon.item(Items.BONE),
-            Component.translatable("screen.unshattered.pets"),
-            () -> {}
+            () -> {},
+            Component.translatable("screen.unshattered.pets")
     );
 
     public static final UnshatteredTab QUESTS = new UnshatteredTab("quests",
             TabIcon.item(Items.WRITTEN_BOOK),
-            Component.translatable("screen.unshattered.quests"),
-            () -> {}
+            () -> {},
+            Component.translatable("screen.unshattered.quests")
     );
 
     public static final UnshatteredTab SACK_OF_SACKS = new UnshatteredTab("sack_of_sacks",
             TabIcon.item(Items.BUNDLE),
-            Component.translatable("screen.unshattered.sack_of_sacks"),
             () -> {
                 closeContainerKeepScreen();
                 ClientPacketDistributor.sendToServer(new OpenSackOfSacksPacket());
-    });
+                },
+            Component.translatable("screen.unshattered.sack_of_sacks")
+    );
 
     public static final UnshatteredTab[] ALL = {INVENTORY, CRAFTING, STORAGE, TALISMAN_BAG, STATS, SKILLS, PETS, QUESTS, SACK_OF_SACKS};
 
@@ -115,4 +124,5 @@ public class UnshatteredTabs {
             player.inventoryMenu.setCarried(oldMenu.getCarried());
             player.containerMenu = player.inventoryMenu;
         }
-    }}
+    }
+}

@@ -14,9 +14,10 @@ import org.jspecify.annotations.NonNull;
 
 public class UnshatteredInventoryScreen extends AbstractContainerScreen<InventoryMenu> {
     private static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/inventory.png");
-    public final int IMAGE_WIDTH = 176;
-    public final int IMAGE_HEIGHT = 166;
-    private final TabBar tabBar = new TabBar(UnshatteredTabs.ALL, UnshatteredTabs.INVENTORY, TabBar.GENERIC_OFFSET_TOP, TabBar.GENERIC_OFFSET_BOTTOM);
+    public static final int IMAGE_WIDTH = 176;
+    public static final int IMAGE_HEIGHT = 166;
+    private static final TabBar TAB_BAR = new TabBar(UnshatteredTabs.ALL, UnshatteredTabs.INVENTORY, TabBar.GENERIC_OFFSET_TOP, TabBar.GENERIC_OFFSET_BOTTOM);
+
     private float xMouse;
     private float yMouse;
 
@@ -28,7 +29,7 @@ public class UnshatteredInventoryScreen extends AbstractContainerScreen<Inventor
     protected void init() {
         super.init();
 
-        tabBar.init(leftPos, topPos, this::addRenderableWidget);
+        TAB_BAR.init(leftPos, topPos, this::addRenderableWidget);
     }
 
     @Override
@@ -54,6 +55,6 @@ public class UnshatteredInventoryScreen extends AbstractContainerScreen<Inventor
         this.xMouse = mouseX;
         this.yMouse = mouseY;
 
-        tabBar.displayIcons(graphics, mouseX, mouseY);
+        TAB_BAR.displayIcons(graphics, mouseX, mouseY);
     }
 }

@@ -3,6 +3,7 @@ package io.github.moosyu.packets.handlers;
 import io.github.moosyu.data.regen.RegenClientCache;
 import io.github.moosyu.dialogue.gui.DialogueScreen;
 import io.github.moosyu.dialogue.packets.OpenDialoguePacket;
+import io.github.moosyu.gui.screens.SkillTreeResetConfirmationScreen;
 import io.github.moosyu.packets.*;
 import io.github.moosyu.player.fishing.handlers.FishingIndicatorHandler;
 import io.github.moosyu.player.fishing.packets.FishApproachingSyncPacket;
@@ -164,6 +165,12 @@ public class RegisterClientPayloadHandler {
 
         event.register(FishApproachingSyncPacket.TYPE, (data, context) -> context.enqueueWork(() -> {
             FishingIndicatorHandler.fishApproaching = data.approaching();
+        }));
+
+        event.register(SkillTreeResetDonePacket.TYPE, (_, context) -> context.enqueueWork(() -> {
+            if (Minecraft.getInstance().screen instanceof SkillTreeResetConfirmationScreen screen) {
+                screen.refresh();
+            }
         }));
     }
 }

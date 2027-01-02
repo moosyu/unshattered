@@ -140,14 +140,14 @@ public class StatsScreen extends SimpleScreen {
         if (lineY + LINE_HEIGHT >= scissorTop && lineY <= scissorBottom) {
             double attributeBaseValue = player.getAttributeBaseValue(attribute) * attributeModifier;
             double attributeValue = player.getAttributeValue(attribute) * attributeModifier;
-            String attributeBaseValueFormatted = UnshatteredUtils.oneDecimalFormat.format(attributeBaseValue);
+            String attributeBaseValueFormatted = UnshatteredUtils.ONE_DECIMAL_FORMAT.format(attributeBaseValue);
 
             graphics.text(font,
                     symbol
                             + " "
                             + Component.translatable("attribute.name.unshattered." + currentAttributeId).getString()
                             + ": "
-                            + (attributeValue == attributeBaseValue ? attributeBaseValueFormatted : attributeBaseValueFormatted + " (+" + UnshatteredUtils.oneDecimalFormat.format(attributeValue - attributeBaseValue) + ")")
+                            + (attributeValue == attributeBaseValue ? attributeBaseValueFormatted : attributeBaseValueFormatted + " (+" + UnshatteredUtils.ONE_DECIMAL_FORMAT.format(attributeValue - attributeBaseValue) + ")")
                             + (isPercentage ? "%" : ""),
                     backgroundTopLeft.x + 9,
                     lineY,

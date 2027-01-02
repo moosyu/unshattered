@@ -84,11 +84,32 @@ public class SkillTreeScreen extends SimpleScreen {
         int y = backgroundTopLeft.y;
         int middleHeight = imageHeight - PANEL_TOP_HEIGHT - PANEL_BOTTOM_HEIGHT;
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, imageWidth, PANEL_TOP_HEIGHT, 256, 256);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y + PANEL_TOP_HEIGHT, 0, PANEL_MIDDLE_V,
-                imageWidth, middleHeight, imageWidth, 1, 256, 256);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y + imageHeight - PANEL_BOTTOM_HEIGHT, 0, PANEL_BOTTOM_V,
-                imageWidth, PANEL_BOTTOM_HEIGHT, 256, 256);
+        graphics.blit(RenderPipelines.GUI_TEXTURED,
+                texture,
+                x,
+                y,
+                0,
+                0,
+                imageWidth,
+                PANEL_TOP_HEIGHT,
+                256,
+                256
+        );
+
+        graphics.blit(RenderPipelines.GUI_TEXTURED,
+                texture,
+                x,
+                y + PANEL_TOP_HEIGHT,
+                0,
+                PANEL_MIDDLE_V,
+                imageWidth,
+                middleHeight,
+                imageWidth,
+                1,
+                256,
+                256
+        );
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y + imageHeight - PANEL_BOTTOM_HEIGHT, 0, PANEL_BOTTOM_V, imageWidth, PANEL_BOTTOM_HEIGHT, 256, 256);
     }
 
     @Override
@@ -134,7 +155,6 @@ public class SkillTreeScreen extends SimpleScreen {
         PlayerPowderAttachment powderAttachment = player.getData(UnshatteredAttachments.PLAYER_POWDER.get());
         PlayerSkillTreesAttachment.TreeData treeData = skillTreesAttachment.getOrCreateTreeData(treeId);
         HashMap<Identifier, Integer> purchased = treeData.purchasedPerks;
-
         SkillTree.Perk hovered = null;
 
         for (int level = 0; level < grid.length; level++) {
@@ -224,10 +244,23 @@ public class SkillTreeScreen extends SimpleScreen {
                         }
                     }
 
-                    if (!hasConnection) {
+                    // as perks at level 1 shouldnt require like level 2 perks to buy
+                    if (!hasConnection && hovered.treeLevel() != 1) {
                         lines.add(Component.translatable("screen.unshattered.skill_tree.requires").withColor(UnshatteredUtils.RED)
                                 .append(" ")
                                 .append(ComponentUtils.formatList(hovered.connections(), Component.literal("/"), SkillTree.Perk::name))
+                        );
+                    }
+
+                    int skillTreeLevel = treeData.getLevel();
+                    if (hovered.treeLevel() > skillTreeLevel) {
+                        lines.add(Component.translatable("screen.unshattered.skill_tree.requires").withColor(UnshatteredUtils.RED)
+                                .append(" ")
+                                .append(SkillTree.getSkillTreeName(treeId))
+                                .append(" ")
+                                .append(Component.translatable("misc.unshattered.tier").getString().toLowerCase(Locale.ROOT))
+                                .append(" ")
+                                .append(String.valueOf(hovered.treeLevel()))
                         );
                     }
                 }
@@ -280,7 +313,7 @@ public class SkillTreeScreen extends SimpleScreen {
                 tierColour = UnshatteredUtils.YELLOW;
                 progressComponent = Component.translatable("misc.unshattered.progress").withColor(UnshatteredUtils.DARK_GRAY)
                         .append(": ").withColor(UnshatteredUtils.GRAY)
-                        .append(Component.literal(UnshatteredUtils.oneDecimalFormat.format(Math.clamp(percent, 0, 100)) + "%").withColor(UnshatteredUtils.YELLOW));
+                        .append(Component.literal(UnshatteredUtils.ONE_DECIMAL_FORMAT.format(Math.clamp(percent, 0, 100)) + "%").withColor(UnshatteredUtils.YELLOW));
             } else {
                 tierColour = UnshatteredUtils.RED;
                 progressComponent = Component.empty();
@@ -295,8 +328,8 @@ public class SkillTreeScreen extends SimpleScreen {
             }
             lines.add(Component.translatable("misc.unshattered.rewards").withColor(UnshatteredUtils.GRAY));
 
-            if (skillTree != null && hoveredLevel < skillTree.rewards().length) {
-                SkillTree.SkillTreeReward reward = skillTree.rewards()[hoveredLevel];
+            if (skillTree != null && hoveredLevel < skillTree.rewards().size()) {
+                SkillTree.SkillTreeReward reward = skillTree.rewards().get(hoveredLevel);
                 Component rewardBase = Component.literal("+").withColor(UnshatteredUtils.DARK_GRAY);
 
                 for (DropData dropData : reward.dropData()) {
@@ -324,7 +357,7 @@ public class SkillTreeScreen extends SimpleScreen {
         if (event.button() == 0) {
             SkillTree.Perk perk = perkAt((int) event.x(), (int) event.y());
             if (perk != null) {
-                ClientPacketDistributor.sendToServer(new AttemptBuyPerkPacket(treeId, perk.identifier()));
+                ClientPacketDistributor.sendToServer(new AttemptBuyPerkPacket(treeId, perk));
                 return true;
             }
         }
